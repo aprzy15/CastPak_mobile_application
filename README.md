@@ -1,9 +1,4 @@
-<<<<<<< HEAD
 # CastPak_mobile_application
-
-CastPak mobile application development documentation
-=======
-# castpak_application
 
 A new Flutter application.
 
