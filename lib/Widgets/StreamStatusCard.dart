@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/Widgets/Buttons.dart';
 
 class StreamStatusCard extends StatelessWidget {
   const StreamStatusCard({
@@ -11,40 +9,49 @@ class StreamStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 8.0,
-      child: Padding(
-        padding: const EdgeInsets.all(14.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(left: 5.0, right: 5.0),
-              child: Row(
-                children: <Widget>[
-                  Image.asset(
-                    'assets/images/logo_only_transparent.png',
-                    height: 36.0,
+      child: ExpansionTile(
+        leading: Image.asset(
+          'assets/images/logo_only_transparent.png',
+          height: 35.0,
+        ),
+        title: Text("Andrew's CastPak"),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Column(
+              children: <Widget>[
+                Container(
+                  height: 270.0,
+                  width: 360.0,
+                  color: Colors.grey,
+                  child: Icon(
+                    Icons.play_circle_filled,
+                    color: Colors.white,
+                    size: 90.0,
                   ),
-                  SizedBox(width: 12.0),
-                  Text(
-                    "Andrew's CastPak",
-                    style: TextStyle(
-                      fontFamily: 'OpenSans',
-                      fontSize: 18.0,
+                ),
+                SizedBox(height: 20.0),
+                FlatButton(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22.0),
+                  ),
+                  color: Theme.of(context).accentColor,
+                  textColor: Colors.white,
+                  splashColor: Colors.green,
+                  padding: EdgeInsets.all(8.0),
+                  onPressed: () {},
+                  child: Padding(
+                    padding: EdgeInsets.all(5.0),
+                    child: Text(
+                      'Start Streaming',
+                      style: TextStyle(fontSize: 15.0),
                     ),
                   ),
-                ],
-              ),
-            ),
-            CPDividerLine(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: <Widget>[
-                StreamStatusButton(),
-                StreamStatusButton(),
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

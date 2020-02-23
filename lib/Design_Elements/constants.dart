@@ -37,9 +37,11 @@ class CPDividerLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Divider(
-      height: 5.0,
+      height: 20.0,
       thickness: 2.0,
       color: Colors.grey.withAlpha(70),
     );
   }
 }
+
+const kSplashAlpha = 25;

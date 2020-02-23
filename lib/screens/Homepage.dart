@@ -12,57 +12,50 @@ class Homepage extends StatelessWidget {
           Container(
             color: Theme.of(context).primaryColor,
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  flex: 185,
-                  child: Material(
-                    elevation: 5.0,
-                    child: Container(
-                      decoration: kBackgroundGradient,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                            left: 13.0, right: 13.0, top: 50.0),
-                        child: Column(
+                Container(
+                  height: 150,
+                  decoration: kBackgroundGradient,
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                        left: 13.0, right: 13.0, top: 50.0),
+                    child: Column(
+                      children: <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: <Widget>[
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: <Widget>[
-                                Text(
-                                  'Dashboard',
-                                  style: TextStyle(
-                                    fontFamily: 'OpenSans',
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 24.0,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: Icon(Icons.more_vert,
-                                      color: Theme.of(context).primaryColor,
-                                      size: 30.0),
-                                ),
-                              ],
+                            Text(
+                              'Dashboard',
+                              style: TextStyle(
+                                fontFamily: 'OpenSans',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 24.0,
+                                color: Theme.of(context).primaryColor,
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.more_vert,
+                                  color: Theme.of(context).primaryColor,
+                                  size: 30.0),
                             ),
                           ],
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(
-                  height: 35,
-                ),
                 Expanded(
-                  flex: 485,
                   child: Container(
                     color: Theme.of(context).primaryColor,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 13.0, right: 13.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: <Widget>[
-                          SizedBox(height: 45.0),
+                          SizedBox(height: 60.0),
                           Text(
                             'Device Settings',
                             style: TextStyle(
@@ -72,15 +65,44 @@ class Homepage extends StatelessWidget {
                               color: Colors.black54,
                             ),
                           ),
-                          SizedBox(height: 7.0),
-                          SettingsCard(), //Network Settings
-                          SizedBox(height: 20.0),
-                          SettingsCard(),
-                          SizedBox(height: 20.0),
-                          SettingsCard(),
-                          SizedBox(
-                            height: 10.0,
+                          SizedBox(height: 10.0),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SettingsCard(
+                                  title: 'Network Settings',
+                                  subtitle1: 'Type',
+                                  subtitle2: 'Network',
+                                  subtitle3: 'Status',
+                                  subAns1: 'Wi-Fi',
+                                  subAns2: 'ARRIS-28C',
+                                  subAns3: 'Disconnected',
+                                ), //Network Settings
+                                SizedBox(height: 30.0),
+                                SettingsCard(
+                                  title: 'Stream Settings',
+                                  subtitle1: 'Resolution',
+                                  subtitle2: 'Quality',
+                                  subtitle3: 'Status',
+                                  subAns1: '1080p',
+                                  subAns2: '100%',
+                                  subAns3: 'Disconnected',
+                                ),
+                                SizedBox(height: 30.0),
+                                SettingsCard(
+                                  title: 'Destination Settings',
+                                  subtitle1: 'Host',
+                                  subtitle2: 'Account Name',
+                                  subtitle3: 'Status',
+                                  subAns1: 'YouTube',
+                                  subAns2: 'aprzy15',
+                                  subAns3: 'Disconnected',
+                                ),
+                              ],
+                            ),
                           ),
+                          SizedBox(height: 50.0),
                         ],
                       ),
                     ),
@@ -91,7 +113,7 @@ class Homepage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(
-                top: 112.0, left: 13.0, right: 13.0, bottom: 540),
+                top: 120.0, left: 13.0, right: 13.0, bottom: 10),
             child: StreamStatusCard(),
           ), //Card
         ],
