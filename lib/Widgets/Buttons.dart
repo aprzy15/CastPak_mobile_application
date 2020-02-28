@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
 
-class StreamStatusButton extends StatelessWidget {
-  const StreamStatusButton({
-    Key key,
-  }) : super(key: key);
-
+class ThemeFlatButton extends StatelessWidget {
+  ThemeFlatButton({@required this.buttonText});
+  final String buttonText;
+  final double buttonHeight = 50;
   @override
   Widget build(BuildContext context) {
     return ButtonTheme(
-      height: 36.0,
-      minWidth: 141.0,
+      height: buttonHeight,
       child: FlatButton(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18.0),
+          borderRadius: BorderRadius.circular(buttonHeight / 2),
         ),
-        color: Colors.red,
+        color: Theme.of(context).accentColor,
         textColor: Colors.white,
-        splashColor: Colors.red,
         padding: EdgeInsets.all(8.0),
         onPressed: () {},
-        child: Text(
-          'Not Connected',
-          style: TextStyle(fontSize: 10.0),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 50, right: 50),
+          child: Text(
+            buttonText,
+            style: TextStyle(
+              fontFamily: 'OpenSans',
+              fontSize: 18.0,
+              fontWeight: FontWeight.w400,
+              color: Colors.white,
+            ),
+          ),
         ),
       ),
     );

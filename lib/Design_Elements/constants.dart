@@ -12,7 +12,7 @@ const kSettingsTitleTextStyle = TextStyle(
   fontFamily: 'OpenSans',
   fontSize: 20.0,
   fontWeight: FontWeight.w400,
-  color: Colors.black54,
+  color: Colors.black87,
 );
 
 const kSettingSubTitleTextStyle = TextStyle(
@@ -26,7 +26,14 @@ const kSettingsIDTextStyle = TextStyle(
   fontFamily: 'OpenSans',
   fontSize: 17.0,
   fontWeight: FontWeight.w400,
-  color: Colors.black54,
+  color: Colors.black87,
+);
+
+const kToggleButtonStyle = TextStyle(
+  fontFamily: 'OpenSans',
+  fontSize: 17.0,
+  fontWeight: FontWeight.w400,
+  color: Colors.black87,
 );
 
 class CPDividerLine extends StatelessWidget {

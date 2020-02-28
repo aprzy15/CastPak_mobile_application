@@ -9,6 +9,7 @@ class SettingsCard extends StatefulWidget {
   final String subAns1;
   final String subAns2;
   final String subAns3;
+  final String routeName;
   SettingsCard({
     @required this.title,
     @required this.subtitle1,
@@ -17,6 +18,7 @@ class SettingsCard extends StatefulWidget {
     @required this.subAns1,
     @required this.subAns2,
     @required this.subAns3,
+    @required this.routeName,
   });
   @override
   _SettingsCardState createState() {
@@ -28,6 +30,7 @@ class SettingsCard extends StatefulWidget {
       subAns1: subAns1,
       subAns2: subAns2,
       subAns3: subAns3,
+      routeName: routeName,
     );
   }
 }
@@ -40,6 +43,7 @@ class _SettingsCardState extends State<SettingsCard> {
   String subAns1;
   String subAns2;
   String subAns3;
+  String routeName;
   _SettingsCardState(
       {this.title,
       this.subtitle1,
@@ -47,7 +51,8 @@ class _SettingsCardState extends State<SettingsCard> {
       this.subtitle3,
       this.subAns1,
       this.subAns2,
-      this.subAns3});
+      this.subAns3,
+      this.routeName});
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -58,6 +63,7 @@ class _SettingsCardState extends State<SettingsCard> {
             splashColor: Colors.grey.withAlpha(kSplashAlpha),
             onTap: () {
               print('tapped');
+              Navigator.pushNamed(context, routeName);
               //TODO: Add navigator.push to add new screen
             },
             child: Padding(
