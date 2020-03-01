@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:castpak_application/Widgets/Buttons.dart';
+import 'package:castpak_application/JSONRPC/authentification.dart';
 
 final List<String> wifiSSIDs = <String>[
   'A',
@@ -9,10 +9,36 @@ final List<String> wifiSSIDs = <String>[
 ];
 
 class WifiSubPage extends StatelessWidget {
+  Future<Auth> auth;
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
+        SizedBox(
+          width: 200,
+          child: FlatButton(
+            child: Text(
+              'Scan',
+              style: TextStyle(
+                fontFamily: 'OpenSans',
+                fontSize: 18,
+              ),
+            ),
+            color: Colors.blue,
+            textColor: Colors.white,
+            disabledColor: Colors.grey,
+            disabledTextColor: Colors.black,
+            padding: EdgeInsets.all(8.0),
+            splashColor: Colors.blueAccent,
+            onPressed: () {
+              print('pressed');
+              print(auth);
+              //TODO: Add wifi scan JSON RPC functionality
+              auth = fetchAuth();
+              print(auth);
+            },
+          ),
+        ),
         Container(
           height: 200.0,
           child: ListView.separated(
