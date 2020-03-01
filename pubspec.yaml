@@ -49,12 +49,12 @@ flutter:
   fonts:
     - family: OpenSans
       fonts:
-        - asset: assets/OpenSans-Bold.ttf
+        - asset: assets/OpenSans/OpenSans-Bold.ttf
           weight: 700
-        - asset: assets/OpenSans-Light.ttf
+        - asset: assets/OpenSans/OpenSans-Light.ttf
           weight: 300
-        - asset: assets/OpenSans-Regular.ttf
-        - asset: assets/OpenSans-SemiBold.ttf
+        - asset: assets/OpenSans/OpenSans-Regular.ttf
+        - asset: assets/OpenSans/OpenSans-SemiBold.ttf
           weight: 600
 
 
