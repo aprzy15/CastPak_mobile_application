@@ -1,15 +1,9 @@
-<<<<<<< HEAD
-# CastPak_mobile_application
 
-CastPak mobile application development documentation
+# CastPak mobile application
 =======
-# castpak_application
-
-A new Flutter application.
 
 ## Getting Started
 
-Test
 
 This project is a starting point for a Flutter application.
 
