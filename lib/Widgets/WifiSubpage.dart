@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:castpak_application/JSONRPC/authentification.dart';
+import 'package:castpak_application/HTTP/authentification.dart';
+import 'package:castpak_application/HTTP/GET.dart';
 
 final List<String> wifiSSIDs = <String>[
   'A',
@@ -8,8 +9,14 @@ final List<String> wifiSSIDs = <String>[
   'D',
 ];
 
-class WifiSubPage extends StatelessWidget {
-  Future<Auth> auth;
+class WifiSubPage extends StatefulWidget {
+  @override
+  _WifiSubPageState createState() => _WifiSubPageState();
+}
+
+class _WifiSubPageState extends State<WifiSubPage> {
+  bool connected;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -32,10 +39,14 @@ class WifiSubPage extends StatelessWidget {
             splashColor: Colors.blueAccent,
             onPressed: () {
               print('pressed');
-              print(auth);
+              //print(hello.toString());
               //TODO: Add wifi scan JSON RPC functionality
-              auth = fetchAuth();
-              print(auth);
+              //hello = fetchHello();
+              fetchHello().then((Hello val) {
+                print(val.code);
+                print(val.connected);
+                print(val.configured);
+              });
             },
           ),
         ),

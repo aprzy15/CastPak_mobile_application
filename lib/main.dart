@@ -1,13 +1,15 @@
-import 'package:castpak_application/screens/NetworkSettingScreen.dart';
+import 'package:castpak_application/screens/InitScreen.dart';
 import 'package:flutter/material.dart';
-import 'screens/Homepage.dart';
-import 'screens/DestinationScreenSettings.dart';
-import 'screens/StreamSettingsScreen.dart';
+import 'package:castpak_application/screens/Login.dart';
+import 'package:castpak_application/screens/InitPwd.dart';
+import 'package:castpak_application/screens/Homepage.dart';
+import 'package:castpak_application/screens/NetworkSettingScreen.dart';
+import 'package:castpak_application/screens/DestinationScreenSettings.dart';
+import 'package:castpak_application/screens/StreamSettingsScreen.dart';
 
 void main() => runApp(CastPakApp());
 
 class CastPakApp extends StatelessWidget {
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -31,8 +33,11 @@ class CastPakApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: Colors.white,
       ),
-      initialRoute: '/home',
+      initialRoute: '/InitScreen',
       routes: {
+        '/InitScreen': (context) => InitScreen(),
+        '/login': (context) => Login(),
+        '/initpwd': (context) => InitPwd(),
         '/home': (context) => Homepage(),
         '/network': (context) => NetworkSettingsScreen(),
         '/destination': (context) => DestinationScreenSettings(),

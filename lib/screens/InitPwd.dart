@@ -1,0 +1,15 @@
+import 'package:castpak_application/screens/InitScreen.dart';
+import 'package:castpak_application/screens/NetworkSettingScreen.dart';
+import 'package:flutter/material.dart';
+
+class InitPwd extends StatefulWidget {
+  @override
+  _InitPwdState createState() => _InitPwdState();
+}
+
+class _InitPwdState extends State<InitPwd> {
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+}
