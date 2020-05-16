@@ -64,7 +64,6 @@ class _SettingsCardState extends State<SettingsCard> {
             onTap: () {
               print('tapped');
               Navigator.pushNamed(context, routeName);
-              //TODO: Add navigator.push to add new screen
             },
             child: Padding(
               padding: const EdgeInsets.all(20.0),
