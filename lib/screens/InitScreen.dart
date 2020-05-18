@@ -1,15 +1,22 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/GET.dart';
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
-import 'package:castpak_application/Widgets/CellularSubpage.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
 
-class InitScreen extends StatelessWidget {
+int buildCounter = 0;
+
+class InitScreen extends StatefulWidget {
+  @override
+  _InitScreenState createState() => _InitScreenState();
+}
+
+class _InitScreenState extends State<InitScreen> {
   @override
   Widget build(BuildContext context) {
-    initCalls(context);
+    buildCounter++;
+    debugPrint(buildCounter.toString());
+    initCalls(context, buildCounter);
     return SafeArea(
       child: Scaffold(
         body: Center(
@@ -27,43 +34,59 @@ class InitScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  void initCalls(context) {
-    var routerStatus = Provider.of<RouterStatus>(context);
-    //var routerStatus = RouterStatus();
+void initCalls(context, buildCounter) {
+  if (buildCounter == 1) {
+    final _initContext = context;
     Get().fetchHello().then((Hello httpCall) {
-      //debugPrint(routerStatus.connectedStatus.toString());
+      var routerStatus = Provider.of<RouterStatus>(context, listen: false);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {
-          //Goto login scree
-          Navigator.pushReplacementNamed(context, '/login');
+          //Goto login screen
+          Navigator.pushReplacementNamed(_initContext, '/login');
           routerStatus.update(httpCall);
         } else {
           //Goto init pwd
-          Navigator.pushReplacementNamed(context, '/initpwd');
+          Navigator.pushReplacementNamed(_initContext, '/initpwd');
           routerStatus.update(httpCall);
         }
       } else {
         //Dialog box
-        Navigator.pushReplacementNamed(context, '/home');
+        //debugPrint(_scaffold.currentContext.toString());
+
         routerStatus.update(httpCall);
+        Navigator.pushReplacementNamed(_initContext, '/home');
+        _showMyDialog(context);
       }
     });
   }
 }
 
-class RouterStatus extends ChangeNotifier {
-  RouterStatus();
-  bool _connected;
-  bool _configured;
-
-  Future<void> update(Hello httpCall) async {
-    _connected = httpCall.connected;
-    _configured = httpCall.configured;
-    debugPrint(_connected.toString());
-    notifyListeners();
-  }
-
-  bool get connected => _connected;
-  bool get configured => _configured;
+Future<void> _showMyDialog(context) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text('AlertDialog Title'),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text('This is a demo alert dialog.'),
+              Text('Would you like to approve of this message?'),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          FlatButton(
+            child: Text('Approve'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
 }

@@ -1,7 +1,7 @@
 import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/screens/InitScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 class SettingsCard extends StatefulWidget {
   final String title;
@@ -100,7 +100,7 @@ class _SettingsCardState extends State<SettingsCard> {
                           Consumer<RouterStatus>(
                             builder: (context, routerStatus, child) {
                               //debugPrint(routerStatus.connected.toString());
-                              return Text(routerStatus.connected.toString(),
+                              return Text(routerStatus.connected,
                                   style: kSettingsIDTextStyle);
                             },
                           ),

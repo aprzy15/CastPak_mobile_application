@@ -7,6 +7,7 @@ import 'package:castpak_application/screens/NetworkSettingScreen.dart';
 import 'package:castpak_application/screens/DestinationScreenSettings.dart';
 import 'package:castpak_application/screens/StreamSettingsScreen.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 void main() => runApp(CastPakApp());
 
