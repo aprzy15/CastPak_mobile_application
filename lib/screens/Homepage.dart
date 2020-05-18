@@ -59,7 +59,7 @@ class Homepage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: <Widget>[
-                        SizedBox(height: 60.0),
+                        SizedBox(height: 50.0),
                         Text(
                           'Device Settings',
                           style: TextStyle(
@@ -84,7 +84,7 @@ class Homepage extends StatelessWidget {
                                 subAns3: 'Disconnected',
                                 routeName: '/network',
                               ), //Network Settings
-                              SizedBox(height: 30.0),
+                              SizedBox(height: 10.0),
                               SettingsCard(
                                 title: 'Stream Settings',
                                 subtitle1: 'Resolution',
@@ -95,7 +95,7 @@ class Homepage extends StatelessWidget {
                                 subAns3: 'Disconnected',
                                 routeName: '/stream',
                               ),
-                              SizedBox(height: 30.0),
+                              SizedBox(height: 10.0),
                               SettingsCard(
                                 title: 'Destination Settings',
                                 subtitle1: 'Host',
@@ -109,7 +109,7 @@ class Homepage extends StatelessWidget {
                             ],
                           ),
                         ),
-                        SizedBox(height: 50.0),
+                        SizedBox(height: 25.0),
                       ],
                     ),
                   ),

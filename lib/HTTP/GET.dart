@@ -2,25 +2,27 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-Future<Hello> fetchHello() async {
-  final response =
-      await http.get('http://192.168.8.1/api/router/hello').timeout(
-    Duration(seconds: 1),
-    onTimeout: () {
-      return null;
-    },
-  );
-  if (response == null) {
-    return Hello(code: 300, connected: false, configured: false);
-  } else {
-    if (response.statusCode == 200) {
-      // If the server did return a 200 OK response,
-      // then parse the JSON.
-      return Hello.fromJSON(json.decode(response.body));
+class Get {
+  Future<Hello> fetchHello() async {
+    final response =
+        await http.get('http://192.168.8.1/api/router/hello').timeout(
+      Duration(seconds: 1),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return Hello(code: 300, connected: false, configured: false);
     } else {
-      // If the server did not return a 200 OK response,
-      // then throw an exception.
-      throw Exception('Failed to load album');
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return Hello.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to load album');
+      }
     }
   }
 }

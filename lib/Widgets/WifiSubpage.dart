@@ -42,7 +42,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
               //print(hello.toString());
               //TODO: Add wifi scan JSON RPC functionality
               //hello = fetchHello();
-              fetchHello().then((Hello val) {
+              Get().fetchHello().then((Hello val) {
                 print(val.code);
                 print(val.connected);
                 print(val.configured);

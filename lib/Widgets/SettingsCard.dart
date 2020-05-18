@@ -1,5 +1,7 @@
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:castpak_application/screens/InitScreen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SettingsCard extends StatefulWidget {
   final String title;
@@ -95,7 +97,13 @@ class _SettingsCardState extends State<SettingsCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(subtitle3, style: kSettingSubTitleTextStyle),
-                          Text(subAns3, style: kSettingsIDTextStyle),
+                          Consumer<RouterStatus>(
+                            builder: (context, routerStatus, child) {
+                              //debugPrint(routerStatus.connected.toString());
+                              return Text(routerStatus.connected.toString(),
+                                  style: kSettingsIDTextStyle);
+                            },
+                          ),
                         ],
                       ),
                     ],

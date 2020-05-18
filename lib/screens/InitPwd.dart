@@ -10,6 +10,7 @@ class InitPwd extends StatefulWidget {
 class _InitPwdState extends State<InitPwd> {
   @override
   Widget build(BuildContext context) {
+    debugPrint('On InitPWD page');
     return Container();
   }
 }

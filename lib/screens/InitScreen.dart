@@ -6,20 +6,10 @@ import 'package:castpak_application/Widgets/CellularSubpage.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 
-class InitScreen extends StatefulWidget {
-  @override
-  _InitScreenState createState() => _InitScreenState();
-}
-
-class _InitScreenState extends State<InitScreen> {
-  @override
-  void initState() {
-    initCalls(context);
-    super.initState();
-  }
-
+class InitScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    initCalls(context);
     return SafeArea(
       child: Scaffold(
         body: Center(
@@ -39,46 +29,41 @@ class _InitScreenState extends State<InitScreen> {
   }
 
   void initCalls(context) {
-    fetchHello().then((Hello val) {
-      if (val.connected == true) {
-        if (val.configured == true) {
+    var routerStatus = Provider.of<RouterStatus>(context);
+    //var routerStatus = RouterStatus();
+    Get().fetchHello().then((Hello httpCall) {
+      //debugPrint(routerStatus.connectedStatus.toString());
+      if (httpCall.connected == true) {
+        if (httpCall.configured == true) {
           //Goto login scree
-          Navigator.pushNamed(context, '/login');
+          Navigator.pushReplacementNamed(context, '/login');
+          routerStatus.update(httpCall);
         } else {
           //Goto init pwd
-          Navigator.pushNamed(context, '/initpwd');
+          Navigator.pushReplacementNamed(context, '/initpwd');
+          routerStatus.update(httpCall);
         }
       } else {
         //Dialog box
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: Text('Cannot Connect'),
-              content: Text(
-                  'Make sure you are connected to the CastPak network and try again'),
-              actions: <Widget>[
-                FlatButton(
-                  child: Text('Retry'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    setState(() {
-                      initCalls(context);
-                    });
-                    //Navigator.of(context).pop();
-                  },
-                ),
-                FlatButton(
-                  child: Text('Close'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            );
-          },
-        );
+        Navigator.pushReplacementNamed(context, '/home');
+        routerStatus.update(httpCall);
       }
     });
   }
+}
+
+class RouterStatus extends ChangeNotifier {
+  RouterStatus();
+  bool _connected;
+  bool _configured;
+
+  Future<void> update(Hello httpCall) async {
+    _connected = httpCall.connected;
+    _configured = httpCall.configured;
+    debugPrint(_connected.toString());
+    notifyListeners();
+  }
+
+  bool get connected => _connected;
+  bool get configured => _configured;
 }
