@@ -63,6 +63,7 @@ void initCalls(context, buildCounter) {
   }
 }
 
+//TODO: Finish Dialog box and add retry button to attempt to reconnect
 Future<void> _showMyDialog(context) async {
   return showDialog<void>(
     context: context,

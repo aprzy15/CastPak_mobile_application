@@ -7,6 +7,7 @@ class InitPwd extends StatefulWidget {
   _InitPwdState createState() => _InitPwdState();
 }
 
+//TODO: Add initPWD Screen funcitonality
 class _InitPwdState extends State<InitPwd> {
   @override
   Widget build(BuildContext context) {

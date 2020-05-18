@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
+//TODO: change settings card subtitle such that each one is unique
 class SettingsCard extends StatefulWidget {
   final String title;
   final String subtitle1;
