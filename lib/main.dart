@@ -22,7 +22,7 @@ class CastPakApp extends StatelessWidget {
           primaryColor: Color(0xFFFF9800), //Colors.white,
           primaryColorDark: Color(0xFFF57C00),
           primaryColorLight: Color(0xFFFFE0B2),
-          accentColor: Colors.blueAccent, // Color(0xCCed8f03),
+          accentColor: Colors.orange, // Color(0xCCed8f03),
           primaryTextTheme: TextTheme(
             body1: TextStyle(
               color: Color(0xFF212121),

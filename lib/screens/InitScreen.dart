@@ -14,9 +14,10 @@ class InitScreen extends StatefulWidget {
 class _InitScreenState extends State<InitScreen> {
   @override
   Widget build(BuildContext context) {
-    buildCounter++;
-    debugPrint(buildCounter.toString());
-    initCalls(context, buildCounter);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      buildCounter++;
+      initCalls(context, buildCounter);
+    });
     return SafeArea(
       child: Scaffold(
         body: Center(
@@ -24,10 +25,14 @@ class _InitScreenState extends State<InitScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Image.asset(
-                'assets/images/logo_only_transparent.png',
-                height: 85.0,
-              ),
+              SizedBox(
+                width: 85.0,
+                child: Hero(
+                  tag: 'logo',
+                  child: Image.asset('assets/images/logo_only_transparent.png',
+                      fit: BoxFit.contain),
+                ),
+              )
             ],
           ),
         ),
@@ -39,8 +44,8 @@ class _InitScreenState extends State<InitScreen> {
 void initCalls(context, buildCounter) {
   if (buildCounter == 1) {
     final _initContext = context;
-    debugPrint('FETCHING HELLO');
-    Get().fetchHello().then((Hello httpCall) {
+    //debugPrint('FETCHING HELLO');
+    Get().hello().then((Hello httpCall) {
       var routerStatus = Provider.of<RouterStatus>(context, listen: false);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {

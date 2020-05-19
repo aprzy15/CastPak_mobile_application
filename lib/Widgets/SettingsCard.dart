@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
-//TODO: change settings card subtitle such that each one is unique
 class SettingsCard extends StatefulWidget {
   final String title;
   final String subtitle1;
@@ -11,7 +10,7 @@ class SettingsCard extends StatefulWidget {
   final String subtitle3;
   final String subAns1;
   final String subAns2;
-  final String subAns3;
+  final Widget subAns3;
   final String routeName;
   SettingsCard({
     @required this.title,
@@ -45,7 +44,7 @@ class _SettingsCardState extends State<SettingsCard> {
   String subtitle3;
   String subAns1;
   String subAns2;
-  String subAns3;
+  Widget subAns3;
   String routeName;
   _SettingsCardState(
       {this.title,
@@ -98,13 +97,7 @@ class _SettingsCardState extends State<SettingsCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(subtitle3, style: kSettingSubTitleTextStyle),
-                          Consumer<RouterStatus>(
-                            builder: (context, routerStatus, child) {
-                              //debugPrint(routerStatus.connected.toString());
-                              return Text(routerStatus.connected,
-                                  style: kSettingsIDTextStyle);
-                            },
-                          ),
+                          subAns3,
                         ],
                       ),
                     ],

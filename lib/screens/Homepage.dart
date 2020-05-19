@@ -1,7 +1,9 @@
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/Widgets/StreamStatusCard.dart';
 import 'package:castpak_application/Widgets/SettingsCard.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:provider/provider.dart';
 
 class Homepage extends StatelessWidget {
   @override
@@ -81,7 +83,11 @@ class Homepage extends StatelessWidget {
                                 subtitle3: 'Status',
                                 subAns1: 'Wi-Fi',
                                 subAns2: 'ARRIS-28C',
-                                subAns3: 'Disconnected',
+                                subAns3: Consumer<RouterStatus>(
+                                    builder: (context, routerStatus, child) {
+                                  return Text(routerStatus.connected,
+                                      style: kSettingsIDTextStyle);
+                                }),
                                 routeName: '/network',
                               ), //Network Settings
                               SizedBox(height: 10.0),
@@ -92,7 +98,8 @@ class Homepage extends StatelessWidget {
                                 subtitle3: 'Status',
                                 subAns1: '1080p',
                                 subAns2: '100%',
-                                subAns3: 'Disconnected',
+                                subAns3:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/stream',
                               ),
                               SizedBox(height: 10.0),
@@ -103,7 +110,8 @@ class Homepage extends StatelessWidget {
                                 subtitle3: 'Status',
                                 subAns1: 'YouTube',
                                 subAns2: 'aprzy15',
-                                subAns3: 'Disconnected',
+                                subAns3:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/destination',
                               ),
                             ],
