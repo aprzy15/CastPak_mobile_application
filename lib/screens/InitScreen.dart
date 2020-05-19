@@ -39,6 +39,7 @@ class _InitScreenState extends State<InitScreen> {
 void initCalls(context, buildCounter) {
   if (buildCounter == 1) {
     final _initContext = context;
+    debugPrint('FETCHING HELLO');
     Get().fetchHello().then((Hello httpCall) {
       var routerStatus = Provider.of<RouterStatus>(context, listen: false);
       if (httpCall.connected == true) {
@@ -63,27 +64,33 @@ void initCalls(context, buildCounter) {
   }
 }
 
-//TODO: Finish Dialog box and add retry button to attempt to reconnect
 Future<void> _showMyDialog(context) async {
   return showDialog<void>(
     context: context,
     barrierDismissible: false, // user must tap button!
     builder: (BuildContext context) {
       return AlertDialog(
-        title: Text('AlertDialog Title'),
+        title: Text("Can't Connected"),
         content: SingleChildScrollView(
           child: ListBody(
             children: <Widget>[
-              Text('This is a demo alert dialog.'),
-              Text('Would you like to approve of this message?'),
+              Text(
+                  'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.'),
             ],
           ),
         ),
         actions: <Widget>[
           FlatButton(
-            child: Text('Approve'),
+            child: Text('Ignore'),
             onPressed: () {
               Navigator.of(context).pop();
+            },
+          ),
+          FlatButton(
+            child: Text('Retry'),
+            onPressed: () {
+              buildCounter = 0;
+              Navigator.of(context).popAndPushNamed('/initScreen');
             },
           ),
         ],
