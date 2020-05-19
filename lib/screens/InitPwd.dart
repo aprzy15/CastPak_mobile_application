@@ -59,12 +59,12 @@ class _InitPwdState extends State<InitPwd> {
                   padding: EdgeInsets.all(12.0),
                   splashColor: Colors.white.withOpacity(0.35),
                   onPressed: () {
-                    //TODO: APPLY PASSWORD
                     debugPrint('Sent password is $password');
                     Get().initPWD(password).then((InitPWD httpCall) {
                       debugPrint('Return Code');
                       debugPrint(httpCall.code.toString());
                       if (httpCall.code == 0) {
+                        //TODO: Add ChangeNotifier for token string
                         Navigator.pushReplacementNamed(context, '/home');
                       } else {
                         ///Show Error Dialog box
