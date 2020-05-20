@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:castpak_application/Widgets/StreamStatusCard.dart';
-import 'package:castpak_application/Widgets/SettingsCard.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
 
 class DestinationScreenSettings extends StatelessWidget {
   @override

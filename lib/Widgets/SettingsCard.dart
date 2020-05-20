@@ -1,7 +1,5 @@
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 class SettingsCard extends StatefulWidget {
   final String title;

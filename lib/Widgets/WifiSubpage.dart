@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTP.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 

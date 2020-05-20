@@ -1,4 +1,3 @@
-import 'package:castpak_application/HTTP/HTTP.dart';
 import 'package:castpak_application/screens/InitScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/screens/Login.dart';
