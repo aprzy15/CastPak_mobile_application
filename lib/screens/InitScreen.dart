@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/GET.dart';
+import 'package:castpak_application/HTTP/HTTP.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
 
@@ -45,7 +45,7 @@ void initCalls(context, buildCounter) {
   if (buildCounter == 1) {
     final _initContext = context;
     //debugPrint('FETCHING HELLO');
-    Get().hello().then((Hello httpCall) {
+    GET().hello().then((Hello httpCall) {
       var routerStatus = Provider.of<RouterStatus>(context, listen: false);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {

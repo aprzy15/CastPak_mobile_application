@@ -136,7 +136,7 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.all(13.0),
+                      padding: const EdgeInsets.all(0),
                       child: Container(
                         child:
                             (selected == 0) ? WifiSubPage() : CellularSubPage(),

@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/GET.dart';
+import 'package:castpak_application/HTTP/HTTP.dart';
 
+///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
-  //RouterStatus();
   String _connected;
   bool _configured;
 
@@ -15,4 +15,16 @@ class RouterStatus extends ChangeNotifier {
 
   String get connected => _connected;
   bool get configured => _configured;
+}
+
+///TokenString is the token needed for the current session
+class Token extends ChangeNotifier {
+  String _tokenString;
+
+  void update(LoginPWD httpCall) {
+    _tokenString = (httpCall.tokenString);
+    notifyListeners();
+  }
+
+  String get tokenString => _tokenString;
 }

@@ -1,3 +1,4 @@
+import 'package:castpak_application/HTTP/HTTP.dart';
 import 'package:castpak_application/screens/InitScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/screens/Login.dart';
@@ -14,8 +15,12 @@ void main() => runApp(CastPakApp());
 class CastPakApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<RouterStatus>(
-      create: (context) => RouterStatus(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<RouterStatus>(
+            create: (context) => RouterStatus()),
+        ChangeNotifierProvider<Token>(create: (context) => Token()),
+      ],
       child: MaterialApp(
         title: 'Flutter Demo',
         theme: ThemeData().copyWith(

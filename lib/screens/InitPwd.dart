@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/Widgets/Buttons.dart';
-import 'package:castpak_application/HTTP/GET.dart';
+import 'package:castpak_application/HTTP/HTTP.dart';
 
 class InitPwd extends StatefulWidget {
   @override
   _InitPwdState createState() => _InitPwdState();
 }
 
-//TODO: Add initPWD Screen functionalitys
 class _InitPwdState extends State<InitPwd> {
   @override
   Widget build(BuildContext context) {
@@ -60,11 +58,10 @@ class _InitPwdState extends State<InitPwd> {
                   splashColor: Colors.white.withOpacity(0.35),
                   onPressed: () {
                     debugPrint('Sent password is $password');
-                    Get().initPWD(password).then((InitPWD httpCall) {
+                    POST().initPWD(password).then((InitPWD httpCall) {
                       debugPrint('Return Code');
                       debugPrint(httpCall.code.toString());
                       if (httpCall.code == 0) {
-                        //TODO: Add ChangeNotifier for token string
                         Navigator.pushReplacementNamed(context, '/home');
                       } else {
                         ///Show Error Dialog box
