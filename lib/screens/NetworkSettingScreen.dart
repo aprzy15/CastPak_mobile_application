@@ -140,6 +140,7 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                       child: Container(
                         child:
                             (selected == 0) ? WifiSubPage() : CellularSubPage(),
+                        //TODO: Make the child widget be obtained by a consumer. Add wifi join page and possible transitions
                       ),
                     ),
                   ),

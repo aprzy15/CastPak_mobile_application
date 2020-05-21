@@ -3,6 +3,9 @@ import 'package:castpak_application/HTTP/HTTP.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
+import 'package:modal_progress_hud/modal_progress_hud.dart';
+import 'package:castpak_application/screens/WifiJoin.dart';
+import 'package:provider/provider.dart';
 
 List<Network> networkList = <Network>[];
 List<String> wifiSSIDs = <String>[];
@@ -10,6 +13,7 @@ List<Icon> securities = <Icon>[];
 List<Image> signals = <Image>[];
 
 List<dynamic> wifis = <dynamic>[];
+bool _loading = false;
 
 class WifiSubPage extends StatefulWidget {
   @override
@@ -18,31 +22,18 @@ class WifiSubPage extends StatefulWidget {
 
 class _WifiSubPageState extends State<WifiSubPage> {
   void initState() {
-    //TODO: add loading bar
-    //TODO: Scan for networks only when networklist length is zero
-    debugPrint('SCANNING');
-    networkList.clear();
-    Future.delayed(const Duration(milliseconds: 700), () {
-      GET()
-          .wifis(Provider.of<Token>(context, listen: false).tokenString)
-          .then((Wifis httpCall) {
-        wifis = httpCall.wifis;
-
-        for (int i = 0; i < wifis.length; i++) {
-          networkList.add(Network(
-              mac: wifis[i]['mac'],
-              ssid: wifis[i]['ssid'],
-              type: wifis[i]['type'],
-              signal: int.parse(wifis[i]['signal']).abs(),
-              encrypt: wifis[i]['encrypt'],
-              signalImage:
-                  getSignalImage(int.parse(wifis[i]['signal']).abs())));
-          debugPrint(networkList[i].signal.toString());
-        }
-        networkList.sort((y, x) => y.signal.compareTo(x.signal));
-        setState(() {});
-        //TODO: add wifi security to lists
-      });
+    Future.delayed(const Duration(milliseconds: 700), () async {
+      if (networkList.length == 0) {
+        setState(() {
+          _loading = true;
+        });
+        debugPrint('begin get networks');
+        await getNetworks();
+        debugPrint('done getting networks');
+        setState(() {
+          _loading = false;
+        });
+      }
     });
     super.initState();
   }
@@ -51,41 +42,81 @@ class _WifiSubPageState extends State<WifiSubPage> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('building');
     return Column(
       children: <Widget>[
-        Container(
-          height: 500.0, //TODO: add dynamic listview height via expanded
-          //TODO: Add pull to refresh functionality via RefreshIndicator
-          child: ListView.separated(
-            scrollDirection: Axis.vertical,
-            padding: const EdgeInsets.all(15),
-            itemCount: networkList.length,
-            itemBuilder: (BuildContext context, int index) {
-              return Container(
-                height: 50,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      networkList[index].ssid,
-                      style: TextStyle(
-                        fontSize: 18.0,
+        Expanded(
+          child: Container(
+            child: ModalProgressHUD(
+              opacity: 0,
+              child: RefreshIndicator(
+                child: ListView.separated(
+                  scrollDirection: Axis.vertical,
+                  padding: const EdgeInsets.all(15),
+                  itemCount: networkList.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return InkWell(
+                      onTap: () {
+                        debugPrint('You tapped ${networkList[index].ssid}');
+                        Navigator.pushNamed(context, '/wifiJoin');
+                      },
+                      child: Container(
+                        height: 50,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Text(networkList[index].ssid,
+                                style: TextStyle(fontSize: 18.0)),
+                            Expanded(child: SizedBox()),
+                            networkList[index].securityIcon,
+                            SizedBox(width: 30.0),
+                            networkList[index].signalImage,
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(child: SizedBox()),
-                    Icon(Icons.lock),
-                    SizedBox(width: 30.0),
-                    networkList[index].signalImage,
-                  ],
+                    );
+                  },
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const Divider(),
                 ),
-              );
-            },
-            separatorBuilder: (BuildContext context, int index) =>
-                const Divider(),
+                onRefresh: () async {
+                  networkList.clear();
+                  setState(() {});
+                  return getNetworks();
+                },
+              ),
+              inAsyncCall: _loading,
+            ),
           ),
         ),
       ],
     );
+  }
+
+  Future<void> getNetworks() async {
+    debugPrint('SCANNING');
+    await GET()
+        .wifis(Provider.of<Token>(context, listen: false).tokenString)
+        .then((Wifis httpCall) {
+      wifis = httpCall.wifis;
+
+      for (int i = 0; i < wifis.length; i++) {
+        //TODO: Only display networks with a signal strength less than 73
+        networkList.add(Network(
+          mac: wifis[i]['mac'],
+          ssid: wifis[i]['ssid'],
+          type: wifis[i]['type'],
+          signal: int.parse(wifis[i]['signal']).abs(),
+          encrypt: wifis[i]['encrypt'],
+          signalImage: getSignalImage(int.parse(wifis[i]['signal']).abs()),
+          securityIcon:
+              Icon((wifis[i]['encrypt'] == 'none') ? null : Icons.lock),
+        ));
+      }
+      networkList.sort((y, x) => y.signal.compareTo(x.signal));
+      setState(() {});
+    });
+    debugPrint('Done with getNetworks');
   }
 }
 
@@ -96,13 +127,15 @@ class Network {
   int signal;
   Image signalImage;
   String encrypt;
+  Icon securityIcon;
   Network(
       {this.mac,
       this.ssid,
       this.type,
       this.signal,
       this.encrypt,
-      this.signalImage});
+      this.signalImage,
+      this.securityIcon});
 }
 
 Image getSignalImage(int signal) {

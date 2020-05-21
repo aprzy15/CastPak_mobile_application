@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-///GET Calls
+///GET Calls===================================================================
 class GET {
   ///Hello - returns configured and connected status
   Future<Hello> hello() async {
@@ -53,9 +53,15 @@ class GET {
       }
     }
   }
+
+  //TODO: api/modem/info GET call
+
+  //TODO: api/repeater/info GET call
+
+  //TODO: api/internet/reachable GET call
 }
 
-///POST Calls
+///POST Calls==================================================================
 class POST {
   ///InitPWD - Initializes the router password
   Future<InitPWD> initPWD(newPwd) async {
@@ -113,9 +119,13 @@ class POST {
       }
     }
   }
+
+  //TODO: Add WifiJoin Post Call
 }
 
+///============================================================================
 ///Data Classes
+///============================================================================
 
 ///Hello - Stores configured and connected status
 class Hello {
@@ -170,3 +180,11 @@ class Wifis {
     );
   }
 }
+
+//TODO: Add WifiJoin class
+
+//TODO: api/modem/info class
+
+//TODO: api/repeater/info class
+
+//TODO: api/internet/reachable class

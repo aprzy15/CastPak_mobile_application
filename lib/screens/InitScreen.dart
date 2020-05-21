@@ -63,36 +63,42 @@ void initCalls(context, buildCounter) {
 
         routerStatus.update(httpCall);
         Navigator.pushReplacementNamed(_initContext, '/home');
-        _showMyDialog(context);
+        _showMyDialog(
+            context: context,
+            titleString: "Can't Connect",
+            bodyString:
+                'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.',
+            leftButton: 'Ignore',
+            rightButton: 'Retry');
       }
     });
   }
 }
 
-Future<void> _showMyDialog(context) async {
+Future<void> _showMyDialog(
+    {context, titleString, bodyString, leftButton, rightButton}) async {
   return showDialog<void>(
     context: context,
     barrierDismissible: false, // user must tap button!
     builder: (BuildContext context) {
       return AlertDialog(
-        title: Text("Can't Connected"),
+        title: Text(titleString),
         content: SingleChildScrollView(
           child: ListBody(
             children: <Widget>[
-              Text(
-                  'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.'),
+              Text(bodyString),
             ],
           ),
         ),
         actions: <Widget>[
           FlatButton(
-            child: Text('Ignore'),
+            child: Text(leftButton),
             onPressed: () {
               Navigator.of(context).pop();
             },
           ),
           FlatButton(
-            child: Text('Retry'),
+            child: Text(rightButton),
             onPressed: () {
               buildCounter = 0;
               Navigator.of(context).popAndPushNamed('/initScreen');

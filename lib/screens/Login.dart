@@ -4,6 +4,7 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTP.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
+import 'package:castpak_application/Widgets/WifiSubpage.dart';
 
 class Login extends StatefulWidget {
   @override
@@ -62,13 +63,18 @@ class _LoginState extends State<Login> {
                     POST().loginPWD(password).then((LoginPWD httpCall) {
                       var tokenString =
                           Provider.of<Token>(context, listen: false);
+                      debugPrint(httpCall.code.toString());
                       if (httpCall.code == 0) {
                         tokenString.update(httpCall);
                         Navigator.pushReplacementNamed(context, '/home');
-                      } else {
+                      } else if (httpCall.code == -9 || httpCall.code == -4) {
                         ///Show Error Dialog box
-                        //TODO: InitPWD error dialog box
-                        //try again or reset the router
+                        _showMyDialog(
+                            context: context,
+                            titleString: 'Incorrect Password',
+                            bodyString:
+                                'The password you entered is incorrect. Please try again.',
+                            buttonText: 'OK');
                       }
                     });
                   },
@@ -92,4 +98,32 @@ class _LoginState extends State<Login> {
       ),
     );
   }
+}
+
+Future<void> _showMyDialog(
+    {context, titleString, bodyString, buttonText}) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(titleString),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text(bodyString),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          FlatButton(
+            child: Text(buttonText),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
 }
