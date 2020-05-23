@@ -59,8 +59,8 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     return InkWell(
                       onTap: () {
                         debugPrint('You tapped ${networkList[index].ssid}');
-                        //TODO:Send Network info to WifiJoin
-                        subScreen.update(WifiJoin());
+                        //TODO:Send Network info to WifiJoin------------------------------
+                        subScreen.update(WifiJoin(network: networkList[index]));
                       },
                       child: Container(
                         height: 50,
@@ -106,6 +106,8 @@ class _WifiSubPageState extends State<WifiSubPage> {
         if (int.parse(wifis[i]['signal']).abs() < 73) {
           networkList.add(Network(
             mac: wifis[i]['mac'],
+            channel: wifis[i]['channel'],
+            device: wifis[i]['device'],
             ssid: wifis[i]['ssid'],
             type: wifis[i]['type'],
             signal: int.parse(wifis[i]['signal']).abs(),
@@ -130,6 +132,8 @@ class Network {
   int signal;
   Image signalImage;
   String encrypt;
+  int channel;
+  String device;
   Icon securityIcon;
   Network(
       {this.mac,
@@ -138,7 +142,9 @@ class Network {
       this.signal,
       this.encrypt,
       this.signalImage,
-      this.securityIcon});
+      this.securityIcon,
+      this.channel,
+      this.device});
 }
 
 Image getSignalImage(int signal) {
