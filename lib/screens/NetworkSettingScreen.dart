@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:castpak_application/Widgets/WifiSubpage.dart';
 import 'package:castpak_application/Widgets/CellularSubpage.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:provider/provider.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 class NetworkSettingsScreen extends StatefulWidget {
   @override
@@ -11,8 +13,11 @@ class NetworkSettingsScreen extends StatefulWidget {
 class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
   List<bool> isSelected = [true, false];
   int selected = 0;
+
   @override
   Widget build(BuildContext context) {
+    var subScreen = Provider.of<NetworkSubScreen>(context);
+    //subScreen.update(WifiSubPage());
     return Scaffold(
       backgroundColor: Theme.of(context).primaryColor,
       body: Column(
@@ -118,6 +123,12 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                     ],
                     onPressed: (int index) {
                       selected = index;
+                      debugPrint(selected.toString());
+                      if (index == 0) {
+                        subScreen.update(WifiSubPage());
+                      } else {
+                        subScreen.update(CellularSubPage());
+                      }
                       setState(
                         () {
                           for (int buttonIndex = 0;
@@ -137,11 +148,12 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(0),
-                      child: Container(
-                        child:
-                            (selected == 0) ? WifiSubPage() : CellularSubPage(),
-                        //TODO: Make the child widget be obtained by a consumer. Add wifi join page and possible transitions
-                      ),
+                      child: Container(child: Consumer<NetworkSubScreen>(
+                          builder: (context, subScreen, child) {
+                        return (subScreen.widgetName == null)
+                            ? WifiSubPage()
+                            : subScreen.widgetName;
+                      })),
                     ),
                   ),
                 ],

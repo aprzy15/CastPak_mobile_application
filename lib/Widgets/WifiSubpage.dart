@@ -42,6 +42,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
 
   @override
   Widget build(BuildContext context) {
+    var subScreen = Provider.of<NetworkSubScreen>(context);
     debugPrint('building');
     return Column(
       children: <Widget>[
@@ -58,7 +59,8 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     return InkWell(
                       onTap: () {
                         debugPrint('You tapped ${networkList[index].ssid}');
-                        Navigator.pushNamed(context, '/wifiJoin');
+                        //TODO:Send Network info to WifiJoin
+                        subScreen.update(WifiJoin());
                       },
                       child: Container(
                         height: 50,
@@ -101,17 +103,18 @@ class _WifiSubPageState extends State<WifiSubPage> {
       wifis = httpCall.wifis;
 
       for (int i = 0; i < wifis.length; i++) {
-        //TODO: Only display networks with a signal strength less than 73
-        networkList.add(Network(
-          mac: wifis[i]['mac'],
-          ssid: wifis[i]['ssid'],
-          type: wifis[i]['type'],
-          signal: int.parse(wifis[i]['signal']).abs(),
-          encrypt: wifis[i]['encrypt'],
-          signalImage: getSignalImage(int.parse(wifis[i]['signal']).abs()),
-          securityIcon:
-              Icon((wifis[i]['encrypt'] == 'none') ? null : Icons.lock),
-        ));
+        if (int.parse(wifis[i]['signal']).abs() < 73) {
+          networkList.add(Network(
+            mac: wifis[i]['mac'],
+            ssid: wifis[i]['ssid'],
+            type: wifis[i]['type'],
+            signal: int.parse(wifis[i]['signal']).abs(),
+            encrypt: wifis[i]['encrypt'],
+            signalImage: getSignalImage(int.parse(wifis[i]['signal']).abs()),
+            securityIcon:
+                Icon((wifis[i]['encrypt'] == 'none') ? null : Icons.lock),
+          ));
+        }
       }
       networkList.sort((y, x) => y.signal.compareTo(x.signal));
       setState(() {});

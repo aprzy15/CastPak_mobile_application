@@ -20,6 +20,8 @@ class CastPakApp extends StatelessWidget {
         ChangeNotifierProvider<RouterStatus>(
             create: (context) => RouterStatus()),
         ChangeNotifierProvider<Token>(create: (context) => Token()),
+        ChangeNotifierProvider<NetworkSubScreen>(
+            create: (context) => NetworkSubScreen()),
       ],
       child: MaterialApp(
         title: 'Flutter Demo',

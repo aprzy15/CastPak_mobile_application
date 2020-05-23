@@ -28,3 +28,14 @@ class Token extends ChangeNotifier {
 
   String get tokenString => _tokenString;
 }
+
+///Returns the proper sub screen for the network settings page
+class NetworkSubScreen extends ChangeNotifier {
+  Widget _widgetName;
+  void update(Widget widgetName) {
+    _widgetName = widgetName;
+    notifyListeners();
+  }
+
+  Widget get widgetName => _widgetName;
+}

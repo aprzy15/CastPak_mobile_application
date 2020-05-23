@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 class WifiJoin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    debugPrint('On WifiJoin Page');
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(60.0),
