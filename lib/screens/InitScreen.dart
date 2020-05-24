@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/HTTP.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +14,8 @@ class InitScreen extends StatefulWidget {
 class _InitScreenState extends State<InitScreen> {
   @override
   Widget build(BuildContext context) {
+    //var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
+    //repeaterStatus.update(ssid: 'null', status: 'null');
     Future.delayed(const Duration(milliseconds: 700), () {
       buildCounter++;
       initCalls(context, buildCounter);

@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/HTTP.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
 import 'package:castpak_application/screens/WifiJoin.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 List<Network> networkList = <Network>[];
 List<String> wifiSSIDs = <String>[];
 List<Icon> securities = <Icon>[];
 List<Image> signals = <Image>[];
 
-List<dynamic> wifis = <dynamic>[];
 bool _loading = false;
+
+int tileSelected;
 
 class WifiSubPage extends StatefulWidget {
   @override
@@ -28,7 +32,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
           _loading = true;
         });
         debugPrint('begin get networks');
-        await getNetworks();
+        await getNetworks(context: context, networkListCall: networkList);
         debugPrint('done getting networks');
         setState(() {
           _loading = false;
@@ -42,8 +46,6 @@ class _WifiSubPageState extends State<WifiSubPage> {
 
   @override
   Widget build(BuildContext context) {
-    var subScreen = Provider.of<NetworkSubScreen>(context);
-    debugPrint('building');
     return Column(
       children: <Widget>[
         Expanded(
@@ -51,40 +53,50 @@ class _WifiSubPageState extends State<WifiSubPage> {
             child: ModalProgressHUD(
               opacity: 0,
               child: RefreshIndicator(
-                child: ListView.separated(
+                child: ListView.builder(
                   scrollDirection: Axis.vertical,
                   padding: const EdgeInsets.all(15),
                   itemCount: networkList.length,
                   itemBuilder: (BuildContext context, int index) {
-                    return InkWell(
-                      onTap: () {
-                        debugPrint('You tapped ${networkList[index].ssid}');
-                        //TODO:Send Network info to WifiJoin
-                        subScreen.update(WifiJoin());
-                      },
-                      child: Container(
-                        height: 50,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Text(networkList[index].ssid,
-                                style: TextStyle(fontSize: 18.0)),
-                            Expanded(child: SizedBox()),
-                            networkList[index].securityIcon,
-                            SizedBox(width: 30.0),
-                            networkList[index].signalImage,
-                          ],
-                        ),
+                    //debugPrint(
+                    //  'SSID: ${networkList[index].ssid} and signal: ${networkList[index].signal}');
+                    return ExpansionTile(
+                      key: GlobalKey(),
+                      title: Text(
+                        networkList[index].ssid,
+                        style: kSettingsIDTextStyle,
                       ),
+                      initiallyExpanded: (index == tileSelected) ? true : false,
+                      onExpansionChanged: ((newState) {
+                        if (newState)
+                          setState(() {
+                            Duration(seconds: 20000);
+                            tileSelected = index;
+                          });
+                        else
+                          setState(() {
+                            tileSelected = -1;
+                          });
+                      }),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          networkList[index].securityIcon,
+                          SizedBox(width: 5.0, height: 30.0),
+                          networkList[index].signalImage,
+                        ],
+                      ),
+                      children: <Widget>[
+                        WifiJoin(network: networkList[index], key: GlobalKey()),
+                      ],
                     );
                   },
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const Divider(),
                 ),
                 onRefresh: () async {
                   networkList.clear();
                   setState(() {});
-                  return getNetworks();
+                  return getNetworks(
+                      context: context, networkListCall: networkList);
                 },
               ),
               inAsyncCall: _loading,
@@ -95,24 +107,29 @@ class _WifiSubPageState extends State<WifiSubPage> {
     );
   }
 
-  Future<void> getNetworks() async {
+//TODO: When already connected to a network GET().wifis returns null
+  Future<void> getNetworks({context, networkListCall}) async {
+    List<dynamic> wifis = <dynamic>[];
     debugPrint('SCANNING');
     await GET()
-        .wifis(Provider.of<Token>(context, listen: false).tokenString)
+        .wifis(token: Provider.of<Token>(context, listen: false).tokenString)
         .then((Wifis httpCall) {
       wifis = httpCall.wifis;
-
       for (int i = 0; i < wifis.length; i++) {
-        if (int.parse(wifis[i]['signal']).abs() < 73) {
-          networkList.add(Network(
+        if (int.parse(wifis[i]['signal']).abs() < 75) {
+          networkListCall.add(Network(
+            device: wifis[i]['device'],
+            channel: wifis[i]['channel'],
             mac: wifis[i]['mac'],
             ssid: wifis[i]['ssid'],
             type: wifis[i]['type'],
             signal: int.parse(wifis[i]['signal']).abs(),
             encrypt: wifis[i]['encrypt'],
             signalImage: getSignalImage(int.parse(wifis[i]['signal']).abs()),
-            securityIcon:
-                Icon((wifis[i]['encrypt'] == 'none') ? null : Icons.lock),
+            securityIcon: Icon(
+              (wifis[i]['encrypt'] == 'none') ? null : Icons.lock,
+              color: Colors.black,
+            ),
           ));
         }
       }
@@ -121,39 +138,4 @@ class _WifiSubPageState extends State<WifiSubPage> {
     });
     debugPrint('Done with getNetworks');
   }
-}
-
-class Network {
-  String mac;
-  String ssid;
-  String type;
-  int signal;
-  Image signalImage;
-  String encrypt;
-  Icon securityIcon;
-  Network(
-      {this.mac,
-      this.ssid,
-      this.type,
-      this.signal,
-      this.encrypt,
-      this.signalImage,
-      this.securityIcon});
-}
-
-Image getSignalImage(int signal) {
-  int imageNum;
-  if (signal <= 60) {
-    imageNum = 4;
-  } else if (signal <= 63 && signal > 60) {
-    imageNum = 3;
-  } else if (signal <= 66 && signal > 63) {
-    imageNum = 2;
-  } else if (signal <= 69 && signal > 66) {
-    imageNum = 1;
-  } else if (signal > 69) {
-    imageNum = 0;
-  }
-  return Image.asset('assets/images/ic_signal_wifi_${imageNum}_bar_48px.png',
-      height: 30.0, width: 30.0);
 }

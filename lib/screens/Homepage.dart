@@ -5,6 +5,7 @@ import 'package:castpak_application/Widgets/SettingsCard.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 
+//TODO: periodic RouterStatus Calls
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -82,10 +83,14 @@ class Homepage extends StatelessWidget {
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
                                 subAns1: 'Wi-Fi',
-                                subAns2: 'ARRIS-28C',
-                                subAns3: Consumer<RouterStatus>(
-                                    builder: (context, routerStatus, child) {
-                                  return Text(routerStatus.connected,
+                                subAns2: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                  return Text(repeaterStatus.ssid ?? 'N/A',
+                                      style: kSettingsIDTextStyle);
+                                }),
+                                subAns3: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                  return Text(repeaterStatus.status ?? 'null',
                                       style: kSettingsIDTextStyle);
                                 }),
                                 routeName: '/network',
@@ -97,7 +102,8 @@ class Homepage extends StatelessWidget {
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
                                 subAns1: '1080p',
-                                subAns2: '100%',
+                                subAns2:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 subAns3:
                                     Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/stream',
@@ -109,7 +115,8 @@ class Homepage extends StatelessWidget {
                                 subtitle2: 'Account Name',
                                 subtitle3: 'Status',
                                 subAns1: 'YouTube',
-                                subAns2: 'aprzy15',
+                                subAns2:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 subAns3:
                                     Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/destination',

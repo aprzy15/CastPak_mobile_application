@@ -7,7 +7,7 @@ class SettingsCard extends StatefulWidget {
   final String subtitle2;
   final String subtitle3;
   final String subAns1;
-  final String subAns2;
+  final Widget subAns2;
   final Widget subAns3;
   final String routeName;
   SettingsCard({
@@ -41,7 +41,7 @@ class _SettingsCardState extends State<SettingsCard> {
   String subtitle2;
   String subtitle3;
   String subAns1;
-  String subAns2;
+  Widget subAns2;
   Widget subAns3;
   String routeName;
   _SettingsCardState(
@@ -88,7 +88,7 @@ class _SettingsCardState extends State<SettingsCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(subtitle2, style: kSettingSubTitleTextStyle),
-                          Text(subAns2, style: kSettingsIDTextStyle),
+                          subAns2
                         ],
                       ),
                       Column(
