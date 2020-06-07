@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/GET.dart';
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
-import 'package:castpak_application/Widgets/CellularSubpage.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
+
+int buildCounter = 0;
 
 class InitScreen extends StatefulWidget {
   @override
@@ -13,13 +13,13 @@ class InitScreen extends StatefulWidget {
 
 class _InitScreenState extends State<InitScreen> {
   @override
-  void initState() {
-    initCalls(context);
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    //var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
+    //repeaterStatus.update(ssid: 'null', status: 'null');
+    Future.delayed(const Duration(milliseconds: 700), () {
+      buildCounter++;
+      initCalls(context, buildCounter);
+    });
     return SafeArea(
       child: Scaffold(
         body: Center(
@@ -27,58 +27,87 @@ class _InitScreenState extends State<InitScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Image.asset(
-                'assets/images/logo_only_transparent.png',
-                height: 85.0,
-              ),
+              SizedBox(
+                width: 85.0,
+                child: Hero(
+                  tag: 'logo',
+                  child: Image.asset('assets/images/logo_only_transparent.png',
+                      fit: BoxFit.contain),
+                ),
+              )
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  void initCalls(context) {
-    fetchHello().then((Hello val) {
-      if (val.connected == true) {
-        if (val.configured == true) {
-          //Goto login scree
-          Navigator.pushNamed(context, '/login');
+void initCalls(context, buildCounter) {
+  if (buildCounter == 1) {
+    final _initContext = context;
+    //debugPrint('FETCHING HELLO');
+    GET().hello().then((Hello httpCall) {
+      var routerStatus = Provider.of<RouterStatus>(context, listen: false);
+      if (httpCall.connected == true) {
+        if (httpCall.configured == true) {
+          //Goto login screen
+          Navigator.pushReplacementNamed(_initContext, '/login');
+          routerStatus.update(httpCall);
         } else {
           //Goto init pwd
-          Navigator.pushNamed(context, '/initpwd');
+          Navigator.pushReplacementNamed(_initContext, '/initpwd');
+          routerStatus.update(httpCall);
         }
       } else {
         //Dialog box
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: Text('Cannot Connect'),
-              content: Text(
-                  'Make sure you are connected to the CastPak network and try again'),
-              actions: <Widget>[
-                FlatButton(
-                  child: Text('Retry'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    setState(() {
-                      initCalls(context);
-                    });
-                    //Navigator.of(context).pop();
-                  },
-                ),
-                FlatButton(
-                  child: Text('Close'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            );
-          },
-        );
+        //debugPrint(_scaffold.currentContext.toString());
+
+        routerStatus.update(httpCall);
+        Navigator.pushReplacementNamed(_initContext, '/home');
+        _showMyDialog(
+            context: context,
+            titleString: "Can't Connect",
+            bodyString:
+                'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.',
+            leftButton: 'Ignore',
+            rightButton: 'Retry');
       }
     });
   }
+}
+
+Future<void> _showMyDialog(
+    {context, titleString, bodyString, leftButton, rightButton}) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(titleString),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text(bodyString),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          FlatButton(
+            child: Text(leftButton),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          FlatButton(
+            child: Text(rightButton),
+            onPressed: () {
+              buildCounter = 0;
+              Navigator.of(context).popAndPushNamed('/initScreen');
+            },
+          ),
+        ],
+      );
+    },
+  );
 }

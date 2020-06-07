@@ -1,8 +1,11 @@
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/Widgets/StreamStatusCard.dart';
 import 'package:castpak_application/Widgets/SettingsCard.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:provider/provider.dart';
 
+//TODO: periodic RouterStatus Calls
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -59,7 +62,7 @@ class Homepage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: <Widget>[
-                        SizedBox(height: 60.0),
+                        SizedBox(height: 50.0),
                         Text(
                           'Device Settings',
                           style: TextStyle(
@@ -80,36 +83,48 @@ class Homepage extends StatelessWidget {
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
                                 subAns1: 'Wi-Fi',
-                                subAns2: 'ARRIS-28C',
-                                subAns3: 'Disconnected',
+                                subAns2: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                  return Text(repeaterStatus.ssid ?? 'N/A',
+                                      style: kSettingsIDTextStyle);
+                                }),
+                                subAns3: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                  return Text(repeaterStatus.status ?? 'null',
+                                      style: kSettingsIDTextStyle);
+                                }),
                                 routeName: '/network',
                               ), //Network Settings
-                              SizedBox(height: 30.0),
+                              SizedBox(height: 10.0),
                               SettingsCard(
                                 title: 'Stream Settings',
                                 subtitle1: 'Resolution',
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
                                 subAns1: '1080p',
-                                subAns2: '100%',
-                                subAns3: 'Disconnected',
+                                subAns2:
+                                    Text('Test', style: kSettingsIDTextStyle),
+                                subAns3:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/stream',
                               ),
-                              SizedBox(height: 30.0),
+                              SizedBox(height: 10.0),
                               SettingsCard(
                                 title: 'Destination Settings',
                                 subtitle1: 'Host',
                                 subtitle2: 'Account Name',
                                 subtitle3: 'Status',
                                 subAns1: 'YouTube',
-                                subAns2: 'aprzy15',
-                                subAns3: 'Disconnected',
+                                subAns2:
+                                    Text('Test', style: kSettingsIDTextStyle),
+                                subAns3:
+                                    Text('Test', style: kSettingsIDTextStyle),
                                 routeName: '/destination',
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(height: 50.0),
+                        SizedBox(height: 25.0),
                       ],
                     ),
                   ),
