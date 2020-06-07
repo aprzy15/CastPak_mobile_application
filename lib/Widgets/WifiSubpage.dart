@@ -46,6 +46,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('Building...');
     return Column(
       children: <Widget>[
         Expanded(

@@ -10,7 +10,7 @@ class GET {
   Future<Hello> hello() async {
     final response =
         await http.get('http://192.168.8.1/api/router/hello').timeout(
-      Duration(seconds: 1),
+      Duration(seconds: 3),
       onTimeout: () {
         return null;
       },
