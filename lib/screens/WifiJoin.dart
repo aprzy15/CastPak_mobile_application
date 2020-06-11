@@ -14,15 +14,16 @@ String password = '';
 class WifiJoin extends StatelessWidget {
   final Key key;
   final Network network;
-  WifiJoin({@required this.network, @required this.key});
+  final BuildContext wifiContext;
+  WifiJoin({@required this.network, @required this.key, @required this.wifiContext});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext wifiContext) {
     debugPrint('On WifiJoin Page with ${network.ssid}');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10.0),
       child: (network.encrypt == 'none')
-          ? nonEncryptedLogin(context)
-          : encryptedLogin(context),
+          ? nonEncryptedLogin(wifiContext)
+          : encryptedLogin(wifiContext),
     );
   }
 
@@ -62,6 +63,7 @@ class WifiJoin extends StatelessWidget {
         SizedBox(height: colSpace),
         TextField(
           onChanged: (text) {
+            debugPrint('Text field changed');
             password = text;
           },
           obscureText: true,
