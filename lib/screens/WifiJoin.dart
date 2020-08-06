@@ -21,8 +21,8 @@ class WifiJoin extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10.0),
       child: (network.encrypt == 'none')
-          ? nonEncryptedLogin(context)
-          : encryptedLogin(context),
+        ? nonEncryptedLogin(context)
+        : encryptedLogin(context),
     );
   }
 
@@ -95,7 +95,8 @@ class WifiJoin extends StatelessWidget {
                 //TODO: Loading screen after applying password
                 var repeaterStatus =
                     Provider.of<RepeaterStatus>(context, listen: false);
-                repeaterStatus.update(status: 'Connected', ssid: network.ssid);
+                repeaterStatus.updateSSID(ssid: network.ssid);
+                repeaterStatus.updateStatus(status: 'Connected');
                 Navigator.pushReplacementNamed(context, '/home');
                 debugPrint('Successfully connected');
               }

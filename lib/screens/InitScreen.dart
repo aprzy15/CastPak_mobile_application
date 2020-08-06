@@ -14,8 +14,6 @@ class InitScreen extends StatefulWidget {
 class _InitScreenState extends State<InitScreen> {
   @override
   Widget build(BuildContext context) {
-    //var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-    //repeaterStatus.update(ssid: 'null', status: 'null');
     Future.delayed(const Duration(milliseconds: 700), () {
       buildCounter++;
       initCalls(context, buildCounter);
@@ -29,11 +27,8 @@ class _InitScreenState extends State<InitScreen> {
             children: <Widget>[
               SizedBox(
                 width: 85.0,
-                child: Hero(
-                  tag: 'logo',
-                  child: Image.asset('assets/images/logo_only_transparent.png',
-                      fit: BoxFit.contain),
-                ),
+                child: Image.asset('assets/images/logo_only_transparent.png',
+                    fit: BoxFit.contain),
               )
             ],
           ),
@@ -49,6 +44,13 @@ void initCalls(context, buildCounter) {
     //debugPrint('FETCHING HELLO');
     GET().hello().then((Hello httpCall) {
       var routerStatus = Provider.of<RouterStatus>(context, listen: false);
+      debugPrint('ROUTER STATUS GET');
+      debugPrint('CONNECTED: ${httpCall.connected.toString()}');
+      debugPrint('CONFIGURED: ${httpCall.configured.toString()}');
+      String connected = (httpCall.connected)?'Connected':'Disconnected';//TODO Change second connected to disconnected
+      debugPrint('CONNECTED STATUS: $connected');
+      var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
+      repeaterStatus.updateStatus(status: connected);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {
           //Goto login screen

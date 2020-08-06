@@ -45,8 +45,13 @@ class NetworkSubScreen extends ChangeNotifier {
 class RepeaterStatus extends ChangeNotifier {
   String _status;
   String _ssid;
-  void update({String status, String ssid}) {
+  void updateStatus({String status}) {
     _status = status;
+    debugPrint('CHANGE NOTIFIER STATUS: $_status');
+    notifyListeners();
+  }
+  void updateSSID({String ssid}) {
+    debugPrint('CHANGE NOTIFIER SSID: $_ssid');
     _ssid = ssid;
     notifyListeners();
   }

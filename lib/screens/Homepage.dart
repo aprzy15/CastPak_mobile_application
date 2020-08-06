@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    debugPrint('On Home Page');
     return Scaffold(
       backgroundColor: Theme.of(context).primaryColor,
       body: Stack(
@@ -72,7 +73,7 @@ class Homepage extends StatelessWidget {
                             color: Colors.black54,
                           ),
                         ),
-                        SizedBox(height: 10.0),
+                        SizedBox(height: 5.0),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -82,20 +83,21 @@ class Homepage extends StatelessWidget {
                                 subtitle1: 'Type',
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
-                                subAns1: 'Wi-Fi',
+                                subAns1: 'Cellular',
                                 subAns2: Consumer<RepeaterStatus>(
                                     builder: (context, repeaterStatus, child) {
-                                  return Text(repeaterStatus.ssid ?? 'N/A',
+                                  return Text(repeaterStatus.ssid ?? "N/A",
                                       style: kSettingsIDTextStyle);
                                 }),
                                 subAns3: Consumer<RepeaterStatus>(
                                     builder: (context, repeaterStatus, child) {
+                                      debugPrint('CONSUMER STATUS: ${repeaterStatus.status}');
                                   return Text(repeaterStatus.status ?? 'null',
                                       style: kSettingsIDTextStyle);
                                 }),
                                 routeName: '/network',
                               ), //Network Settings
-                              SizedBox(height: 10.0),
+                              SizedBox(height: 5.0),
                               SettingsCard(
                                 title: 'Stream Settings',
                                 subtitle1: 'Resolution',
@@ -103,22 +105,22 @@ class Homepage extends StatelessWidget {
                                 subtitle3: 'Status',
                                 subAns1: '1080p',
                                 subAns2:
-                                    Text('Test', style: kSettingsIDTextStyle),
+                                    Text('100%', style: kSettingsIDTextStyle),
                                 subAns3:
-                                    Text('Test', style: kSettingsIDTextStyle),
+                                    Text('Connected', style: kSettingsIDTextStyle),
                                 routeName: '/stream',
                               ),
-                              SizedBox(height: 10.0),
+                              SizedBox(height: 5.0),
                               SettingsCard(
                                 title: 'Destination Settings',
                                 subtitle1: 'Host',
                                 subtitle2: 'Account Name',
                                 subtitle3: 'Status',
-                                subAns1: 'YouTube',
+                                subAns1: 'SightCall',
                                 subAns2:
-                                    Text('Test', style: kSettingsIDTextStyle),
+                                    Text('Andy', style: kSettingsIDTextStyle),
                                 subAns3:
-                                    Text('Test', style: kSettingsIDTextStyle),
+                                    Text('Streaming', style: kSettingsIDTextStyle),
                                 routeName: '/destination',
                               ),
                             ],

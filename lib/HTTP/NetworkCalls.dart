@@ -10,12 +10,10 @@ Future<void> getRouterInfo({context}) async {
       .repeaterInfo(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((RepeaterInfoCall httpCall) {
-    debugPrint(httpCall.code.toString());
+    debugPrint('FROM NETWORKCALLS: ${httpCall.connected.toString()}');
     if (httpCall.code == 0) {
       var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-      repeaterStatus.update(
-          ssid: httpCall.ssid,
-          status: (httpCall.connected == true) ? 'Connected' : 'Disconnected');
+      repeaterStatus.updateSSID(ssid: httpCall.ssid);
       //Navigator.pushReplacementNamed(context, '/home');
     }
   });
