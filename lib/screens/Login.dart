@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/HTTP/HTTP.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:castpak_application/Widgets/WifiSubpage.dart';
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
 
 class Login extends StatefulWidget {
   @override
@@ -60,12 +61,14 @@ class _LoginState extends State<Login> {
                   padding: EdgeInsets.all(12.0),
                   splashColor: Colors.white.withOpacity(0.35),
                   onPressed: () {
-                    POST().loginPWD(password).then((LoginPWD httpCall) {
+                    POST().loginPWD(password).then((LoginPWD httpCall) async {
                       var tokenString =
                           Provider.of<Token>(context, listen: false);
-                      debugPrint(httpCall.code.toString());
+                      debugPrint('Results from Login POST');
+                      debugPrint('CODE: ${httpCall.code.toString()}');
                       if (httpCall.code == 0) {
                         tokenString.update(httpCall);
+                        await getRouterInfo(context: context);
                         Navigator.pushReplacementNamed(context, '/home');
                       } else if (httpCall.code == -9 || httpCall.code == -4) {
                         ///Show Error Dialog box

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:castpak_application/HTTP/HTTP.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
 
 ///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
@@ -38,4 +39,22 @@ class NetworkSubScreen extends ChangeNotifier {
   }
 
   Widget get widgetName => _widgetName;
+}
+
+///Returns Network repeater status
+class RepeaterStatus extends ChangeNotifier {
+  bool _status;
+  String _ssid;
+
+  void updateSSID({String ssid}) {
+    _ssid = ssid;
+    notifyListeners();
+  }
+  void updateStatus({bool status }) {
+    _status = status;
+    notifyListeners();
+  }
+
+  bool get status => _status;
+  String get ssid => _ssid;
 }

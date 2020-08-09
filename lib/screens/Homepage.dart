@@ -4,10 +4,22 @@ import 'package:castpak_application/Widgets/StreamStatusCard.dart';
 import 'package:castpak_application/Widgets/SettingsCard.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
+int homeBuildCounter=0;
+
+//TODO: periodic RouterStatus Calls
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    homeBuildCounter = homeBuildCounter+1;
+    debugPrint('# of build of homepage: ${homeBuildCounter.toString()}');
+    UpdateCalls(context: context).once();
+    if(homeBuildCounter==1) {
+      UpdateCalls(context: context).start();
+    }
+    //Periodic Update calls
+    debugPrint('On Home Page');
     return Scaffold(
       backgroundColor: Theme.of(context).primaryColor,
       body: Stack(
@@ -71,48 +83,61 @@ class Homepage extends StatelessWidget {
                             color: Colors.black54,
                           ),
                         ),
-                        SizedBox(height: 10.0),
+                        SizedBox(height: 5.0),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               SettingsCard(
+                                onTap:(){
+                                  Navigator.pushNamed(context, '/network');},
                                 title: 'Network Settings',
                                 subtitle1: 'Type',
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
                                 subAns1: 'Wi-Fi',
-                                subAns2: 'ARRIS-28C',
-                                subAns3: Consumer<RouterStatus>(
-                                    builder: (context, routerStatus, child) {
-                                  return Text(routerStatus.connected,
+                                subAns2: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                  return Text(repeaterStatus.ssid ?? "N/A",
                                       style: kSettingsIDTextStyle);
                                 }),
-                                routeName: '/network',
+                                subAns3: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                      //debugPrint('CONSUMER STATUS: ${repeaterStatus.status}');
+                                  return Text((repeaterStatus.status==true)?'Connected':'Disconnected',
+                                      style: kSettingsIDTextStyle);
+                                }),
+                                configured: Consumer<RepeaterStatus>(
+                                    builder: (context, repeaterStatus, child) {
+                                      //debugPrint('CONSUMER STATUS: ${repeaterStatus.status}');
+                                      return (repeaterStatus.status==true)?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
+                                    }),
                               ), //Network Settings
-                              SizedBox(height: 10.0),
+                              SizedBox(height: 5.0),
                               SettingsCard(
+                                onTap:(){ Navigator.pushNamed(context, '/stream');},
                                 title: 'Stream Settings',
                                 subtitle1: 'Resolution',
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
                                 subAns1: '1080p',
-                                subAns2: '100%',
+                                subAns2:
+                                    Text('100%', style: kSettingsIDTextStyle),
                                 subAns3:
-                                    Text('Test', style: kSettingsIDTextStyle),
-                                routeName: '/stream',
+                                    Text('Connected', style: kSettingsIDTextStyle),
                               ),
-                              SizedBox(height: 10.0),
+                              SizedBox(height: 5.0),
                               SettingsCard(
+                                onTap:(){ Navigator.pushNamed(context, '/destination');},
                                 title: 'Destination Settings',
                                 subtitle1: 'Host',
                                 subtitle2: 'Account Name',
                                 subtitle3: 'Status',
-                                subAns1: 'YouTube',
-                                subAns2: 'aprzy15',
+                                subAns1: 'SightCall',
+                                subAns2:
+                                    Text('Andy', style: kSettingsIDTextStyle),
                                 subAns3:
-                                    Text('Test', style: kSettingsIDTextStyle),
-                                routeName: '/destination',
+                                    Text('Streaming', style: kSettingsIDTextStyle),
                               ),
                             ],
                           ),

@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
+import 'package:flutter/material.dart';
+
 
 ///GET Calls===================================================================
 class GET {
@@ -29,19 +32,21 @@ class GET {
   }
 
   ///WifiScan - scan for available Wi-Fi networks
-  Future<Wifis> wifis(token) async {
+  Future<Wifis> wifis({token}) async {
     final response = await http
         .get('http://192.168.8.1/api/repeater/scan', headers: <String, String>{
       'Authorization': token,
     }).timeout(
-      Duration(seconds: 10),
+      Duration(seconds: 20),
       onTimeout: () {
+        debugPrint('WARNING: Wifi scan timed out');
         return null;
       },
     );
     if (response == null) {
       return Wifis(code: 300, wifis: null);
     } else {
+      debugPrint(json.decode(response.body).toString());
       if (response.statusCode == 200) {
         // If the server did return a 200 OK response,
         // then parse the JSON.
@@ -54,9 +59,60 @@ class GET {
     }
   }
 
-  //TODO: api/modem/info GET call
+  ///Get Repeater Info
+  Future<RepeaterInfoCall> repeaterInfo({token}) async {
+    final response = await http
+        .get('http://192.168.8.1/api/repeater/info', headers: <String, String>{
+      'Authorization': token,
+    }).timeout(
+      Duration(seconds: 4),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return RepeaterInfoCall(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return RepeaterInfoCall.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to scan for available networks');
+      }
+    }
+  }
 
-  //TODO: api/repeater/info GET call
+  ///Internet Reachable?
+  Future<InternetReachable> internetReachable({token}) async {
+    final response = await http
+        .get('http://192.168.8.1/api/internet/reachable', headers: <String, String>{
+      'Authorization': token,
+    }).timeout(
+      Duration(seconds: 4),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return InternetReachable(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return InternetReachable.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to determine internet reachability');
+      }
+    }
+  }
+
+
+  //TODO: api/modem/info GET call
 
   //TODO: api/internet/reachable GET call
 }
@@ -120,7 +176,40 @@ class POST {
     }
   }
 
-  //TODO: Add WifiJoin Post Call
+  Future<WifiJoinCall> wifiJoin(
+      {Network network, String password, String token}) async {
+    final response = await http
+        .post('http://192.168.8.1/api/repeater/join', headers: <String, String>{
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Authorization': token,
+    }, body: {
+      "ssid": network.ssid,
+      "mac": network.mac,
+      "channel": network.channel.toString(),
+      "key": password,
+      "device": network.device,
+      "encrypt": network.encrypt,
+      "save2uci": true.toString(),
+    }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return WifiJoinCall(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return WifiJoinCall.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
 }
 
 ///============================================================================
@@ -181,10 +270,73 @@ class Wifis {
   }
 }
 
-//TODO: Add WifiJoin class
+///WifiJoin - Returns code from connecting to a network in repeater mode
+class WifiJoinCall {
+  final int code;
+  WifiJoinCall({this.code});
+  factory WifiJoinCall.fromJSON(Map<String, dynamic> json) {
+    return WifiJoinCall(
+      code: json['code'],
+    );
+  }
+}
+
+///RepeaterInfo returns current state and configuration of the repeater
+class RepeaterInfoCall {
+  final bool enabled;
+  final bool connected;
+  final String ssid;
+  final String encrypt;
+  final String mac;
+  final String ip;
+  final String mask;
+  final String proto;
+  final String gateway;
+  final List<dynamic> dns;
+  final int code;
+  RepeaterInfoCall(
+      {this.enabled,
+      this.connected,
+      this.ssid,
+      this.encrypt,
+      this.mac,
+      this.ip,
+      this.mask,
+      this.proto,
+      this.gateway,
+      this.dns,
+      this.code});
+  factory RepeaterInfoCall.fromJSON(Map<String, dynamic> json) {
+    return RepeaterInfoCall(
+      enabled: json['enabled'],
+      connected: json['connected'],
+      ssid: json['ssid'],
+      encrypt: json['encrypt'],
+      mac: json['mac'],
+      ip: json['ip'],
+      mask: json['mask'],
+      proto: json['proto'],
+      gateway: json['gateway'],
+      dns: json['dns'],
+      code: json['code'],
+    );
+  }
+}
+
+///InternetReachable - boolean based on internet connection
+class InternetReachable {
+  final int code;
+  final bool reachable;
+  InternetReachable({this.code,this.reachable});
+  factory InternetReachable.fromJSON(Map<String, dynamic> json) {
+    return InternetReachable(
+      code: json['code'],
+      reachable: json['reachable'],
+    );
+  }
+}
 
 //TODO: api/modem/info class
 
 //TODO: api/repeater/info class
 
-//TODO: api/internet/reachable class
