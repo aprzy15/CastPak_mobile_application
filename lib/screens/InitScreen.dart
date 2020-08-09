@@ -70,7 +70,7 @@ void initCalls(context, buildCounter) {
 
         routerStatus.update(httpCall);
         Navigator.pushReplacementNamed(_initContext, '/home');
-        _showMyDialog(
+        _showMyDialogInit(
             context: context,
             titleString: "Can't Connect",
             bodyString:
@@ -82,7 +82,7 @@ void initCalls(context, buildCounter) {
   }
 }
 
-Future<void> _showMyDialog(
+Future<void> _showMyDialogInit(
     {context, titleString, bodyString, leftButton, rightButton}) async {
   return showDialog<void>(
     context: context,
