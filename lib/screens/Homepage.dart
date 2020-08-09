@@ -116,7 +116,7 @@ class Homepage extends StatelessWidget {
                               SizedBox(height: 5.0),
                               SettingsCard(
                                 onTap:(){ Navigator.pushNamed(context, '/stream');},
-                                title: 'Stream Settings',
+                                title: 'Stream Setting',
                                 subtitle1: 'Resolution',
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
