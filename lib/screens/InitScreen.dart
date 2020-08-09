@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 int buildCounter = 0;
 
@@ -12,6 +13,7 @@ class InitScreen extends StatefulWidget {
 }
 
 class _InitScreenState extends State<InitScreen> {
+
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(milliseconds: 700), () {
@@ -40,6 +42,7 @@ class _InitScreenState extends State<InitScreen> {
 
 void initCalls(context, buildCounter) {
   if (buildCounter == 1) {
+    UpdateCalls(context: context).once();
     final _initContext = context;
     //debugPrint('FETCHING HELLO');
     GET().hello().then((Hello httpCall) {
@@ -47,10 +50,10 @@ void initCalls(context, buildCounter) {
       debugPrint('ROUTER STATUS GET');
       debugPrint('CONNECTED: ${httpCall.connected.toString()}');
       debugPrint('CONFIGURED: ${httpCall.configured.toString()}');
-      String connected = (httpCall.connected)?'Connected':'Disconnected';//TODO Change second connected to disconnected
-      debugPrint('CONNECTED STATUS: $connected');
+      //String connected = (httpCall.connected)?'Connected':'Disconnected';//TODO Change second connected to disconnected
+      //debugPrint('CONNECTED STATUS: $connected');
       var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-      repeaterStatus.updateStatus(status: connected);
+      repeaterStatus.updateStatus(status: httpCall.connected);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {
           //Goto login screen

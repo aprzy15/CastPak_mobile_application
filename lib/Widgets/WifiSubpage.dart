@@ -10,6 +10,7 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:castpak_application/screens/WifiJoin.dart';
+import 'package:castpak_application/main.dart';
 
 List<Network> networkList = <Network>[];
 List<String> wifiSSIDs = <String>[];
@@ -17,9 +18,11 @@ List<Icon> securities = <Icon>[];
 List<Image> signals = <Image>[];
 
 bool _loading = false;
+bool _wifiLoading = false;
 
 int tileSelected;
 bool rescan;
+int buildCounter;
 
 class WifiSubPage extends StatefulWidget {
   @override
@@ -28,12 +31,13 @@ class WifiSubPage extends StatefulWidget {
 
 class _WifiSubPageState extends State<WifiSubPage> {
   void initState() {
+    buildCounter = 0;
     rescan = false;
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     //String status = repeaterStatus.status;
-    debugPrint('SSID is: ${repeaterStatus.ssid.toString()}');
-    debugPrint('State of Rescan: $rescan');
-    if(repeaterStatus.ssid == null || rescan==true){
+    //debugPrint('SSID is: ${repeaterStatus.ssid.toString()}');
+    //debugPrint('State of Rescan: $rescan');
+    if (repeaterStatus.status == false || rescan == true || repeaterStatus.status == null) {
       debugPrint('DISCONNECTED: SCANNING FOR NETWORKS');
       Future.delayed(const Duration(milliseconds: 700), () async {
         networkList.clear();
@@ -41,13 +45,14 @@ class _WifiSubPageState extends State<WifiSubPage> {
           _loading = true;
         });
         debugPrint('begin get networks');
-        await getNetworks(context: context, networkListCall: networkList);
+        await WifiList(context: context, networkList2: networkList)
+            .getNetworks();
         debugPrint('done getting networks');
         setState(() {
           _loading = false;
         });
-
-    });}else{
+      });
+    } else {
       debugPrint('CONNECTED: NOT SCANNING FOR NETWORKS');
       _loading = false;
     }
@@ -57,11 +62,17 @@ class _WifiSubPageState extends State<WifiSubPage> {
 
   bool connected;
   @override
+
   /// BUILD METHOD================================
   Widget build(BuildContext context) {
+    buildCounter = buildCounter + 1;
+    debugPrint('Build count on wifisubpage: ${buildCounter.toString()}');
+    //debugPrint('rescan on wifisubpage: ${rescan.toString()}');
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-    Future.delayed(const Duration(milliseconds: 300), ()  {
-      if(repeaterStatus.ssid != null && rescan==false){
+    //debugPrint('SSID on wifisubpage: ${repeaterStatus.ssid.toString()}');
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (repeaterStatus.status == true && rescan == false && buildCounter == 1) {
+        debugPrint('conditions met');
         //_connectedWifiDialog(context: context,SSID:repeaterStatus.ssid.toString());
         showDialog<bool>(
           context: context,
@@ -72,7 +83,8 @@ class _WifiSubPageState extends State<WifiSubPage> {
               content: SingleChildScrollView(
                 child: ListBody(
                   children: <Widget>[
-                    Text('You are already connected to ${repeaterStatus.ssid.toString()}. Would you like to connect to a different network?'),
+                    Text(
+                        'You are already connected to ${repeaterStatus.ssid.toString()}. Would you like to connect to a different network?'),
                   ],
                 ),
               ),
@@ -80,37 +92,40 @@ class _WifiSubPageState extends State<WifiSubPage> {
                 FlatButton(
                   child: Text('No'),
                   onPressed: () {
-                    Navigator.pop(context,true);
+                    Navigator.pop(context, true);
                   },
                 ),
                 FlatButton(
                   child: Text('Yes'),
                   onPressed: () {
                     //buildCounter = 0;
-                    Navigator.pop(context,false);
+                    Navigator.pop(context, false);
                   },
                 ),
               ],
             );
           },
-        ).then((val){
-          if(val==true) {
+        ).then((val) {
+          if (val == true) {
             Navigator.of(context).pop();
-          }else{
-            rescan=true;
+          } else {
+            rescan = true;
+            repeaterStatus.updateSSID(ssid: null);
+            repeaterStatus.updateStatus(status: null);
             Future.delayed(const Duration(milliseconds: 700), () async {
               networkList.clear();
               setState(() {
                 _loading = true;
               });
-              //TODO: Disconnect from current network before scanning
               debugPrint('begin get networks');
-              await getNetworks(context: context, networkListCall: networkList);
+              await WifiList(
+                context: context,
+                networkList2: networkList,
+              ).getNetworks();
               debugPrint('done getting networks');
               setState(() {
                 _loading = false;
               });
-
             });
 
             //Navigator.of(context).pushReplacementNamed('/network');
@@ -118,14 +133,94 @@ class _WifiSubPageState extends State<WifiSubPage> {
         });
       }
     });
-    //TODO: Disconnect from current network before scanning
-    return (repeaterStatus.ssid == null)?wifiList():Container();
-  }
+    //debugPrint('SSID list from Scan: ${repeaterStatus.ssid}');
+    return  ModalProgressHUD(
+            inAsyncCall: _wifiLoading,
+            opacity: 0.15,
+            color: Color(0xFFFF9800),
+            child: WifiList(
+                networkList2: networkList,
+                context: context,
+                onPWDSubmit3: (network, pwd) async {
+                  debugPrint('setting loading to true');
+                  setState(() {
+                    _wifiLoading = true;
+                  });
+                  debugPrint('Posting encrypted password');
+                  await POST()
+                      .wifiJoin(
+                          network: network,
+                          password: password,
+                          token: Provider.of<Token>(context, listen: false)
+                              .tokenString)
+                      .then((WifiJoinCall httpCall) {
+                    debugPrint('setting loading to false');
+                    setState(() {
+                      _wifiLoading = false;
+                    });
+                    debugPrint('code is ${httpCall.code}');
+                    if (httpCall.code == 0 || httpCall.code == 300) {
+                      var repeaterStatus =
+                          Provider.of<RepeaterStatus>(context, listen: false);
+                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateSSID(ssid: network.ssid);
+                      Navigator.popAndPushNamed(context, '/home');
+                      debugPrint('Successfully connected');
+                    }
+                  });
+                },
+                onSubmit3: (network) async{
+                  debugPrint('setting loading to true');
+                  setState(() {
+                    _wifiLoading = true;
+                  });
+                  debugPrint('Posting nonencrypted password');
+                  await POST()
+                      .wifiJoin(
+                      network: network,
+                      password: '',
+                      token: Provider.of<Token>(context, listen: false)
+                          .tokenString)
+                      .then((WifiJoinCall httpCall) {
+                    debugPrint('setting loading to false');
+                    setState(() {
+                      _wifiLoading = false;
+                    });
+                    debugPrint('code is ${httpCall.code}');
+                    if (httpCall.code == 0 || httpCall.code == 300) {
+                      var repeaterStatus =
+                      Provider.of<RepeaterStatus>(context, listen: false);
+                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateSSID(ssid: network.ssid);
+                      Navigator.popAndPushNamed(context, '/home');
+                      debugPrint('Successfully connected to nonencrypted network');
+                    }
+                  });
+                },
+                onReload: () {
+                  setState(() {});
+                }),
+          );
 
-//TODO: When already connected to a network GET().wifis returns null
-  Future<void> getNetworks({context, networkListCall}) async {
+  }
+}
+
+class WifiList extends StatelessWidget {
+  final List<Network> networkList2;
+  final Function(Network, String) onPWDSubmit3;
+  final Function(Network) onSubmit3;
+  final VoidCallback onReload;
+  final BuildContext context;
+  WifiList(
+      {@required this.networkList2,
+      @required this.context,
+      this.onPWDSubmit3,
+      this.onReload,
+      this.onSubmit3});
+  Future<void> getNetworks() async {
     List<dynamic> wifis = <dynamic>[];
     debugPrint('SCANNING FOR NETWORKS');
+
     await GET()
         .wifis(token: Provider.of<Token>(context, listen: false).tokenString)
         .then((Wifis httpCall) {
@@ -133,7 +228,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
       debugPrint('RESULT OF WIFI SCAN, CODE: ${httpCall.code}');
       for (int i = 0; i < wifis.length; i++) {
         if (int.parse(wifis[i]['signal']).abs() < 75) {
-          networkListCall.add(Network(
+          networkList2.add(Network(
             device: wifis[i]['device'],
             channel: wifis[i]['channel'],
             mac: wifis[i]['mac'],
@@ -149,12 +244,17 @@ class _WifiSubPageState extends State<WifiSubPage> {
           ));
         }
       }
-      networkList.sort((y, x) => y.signal.compareTo(x.signal));
-      setState(() {});
+      networkList2.sort((y, x) => y.signal.compareTo(x.signal));
+      networkList = networkList2;
+      debugPrint('before reload');
     });
+
     debugPrint('Done with getNetworks');
+    //onReload();
   }
-  Widget wifiList(){
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
         Expanded(
@@ -183,16 +283,28 @@ class _WifiSubPageState extends State<WifiSubPage> {
                             networkList[index].signalImage,
                           ],
                         ),
-                        onTap: (){_wifiDialog(context: context,network: networkList[index]);}
-                    );
+                        onTap: () {
+                          //_wifiDialog(context: context,network: networkList[index]);
+                          WifiDialog(
+                            context: context,
+                            network: networkList[index],
+                            onPWDSubmit2: (network, pwd) {
+                              debugPrint('onPWDSubmit3');
+                              onPWDSubmit3(network, pwd);
+                            },
+                            onSubmit2: (network){
+                              onSubmit3(network);
+                            },
+                          )._showWifiDialog();
+                        });
                   },
                 ),
                 onRefresh: () async {
                   networkList.clear();
                   debugPrint('Setting State');
-                  setState(() {});
-                  return getNetworks(
-                      context: context, networkListCall: networkList);
+                  onReload();
+                  await getNetworks();
+                  onReload();
                 },
               ),
               inAsyncCall: _loading,
@@ -202,133 +314,181 @@ class _WifiSubPageState extends State<WifiSubPage> {
       ],
     );
   }
+}
 
+class WifiDialog {
+  final BuildContext context;
+  final Network network;
+  final String password;
+  final Function(Network, String) onPWDSubmit2;
+  final Function(Network) onSubmit2;
+  WifiDialog(
+      {@required this.network,
+      this.password,
+      @required this.context,
+      this.onPWDSubmit2,
+      this.onSubmit2});
 
-}
-Future<void> _wifiDialog({BuildContext context, Network network}) async {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false, // user must tap button!
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-        elevation: 0.0,
-        backgroundColor: Colors.white,
-        child: (network.encrypt == 'none')
-            ? nonEncryptedLogin(context: context,network: network)
-            : encryptedLogin(context: context, network: network),
-      );
-    },
-  );
-}
-Widget nonEncryptedLogin({BuildContext context, Network network}) {
-  return Column(
-    children: <Widget>[
-      SizedBox(height: 10),
-      FlatButton(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(5),
-        ),
-        color: Theme.of(context).accentColor,
-        textColor: Colors.white,
-        padding: EdgeInsets.all(8.0),
-        splashColor: Colors.white.withOpacity(0.35),
-        onPressed: () {
-          debugPrint('Posting non encrypted password');
-          //TODO: Loading symbol while network is posted
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 1),
-          child: Text(
-            'Connect',
-            style: kSettingsIDTextStyle.copyWith(
-                color: Colors.white, fontSize: 18.0),
+  Future<void> _showWifiDialog() async {
+    debugPrint('buidling _showWifiDialog');
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
           ),
-        ),
-      ),
-      SizedBox(height: 20),
-    ],
-  );
-}
-Widget encryptedLogin({BuildContext context, Network network}) {
-  return SizedBox(
-    height: 250.0,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: <Widget>[
-        Expanded(
-          flex: 16,
-          child: Padding(
-            padding: const EdgeInsets.only(left:20.0,right: 20.0,top:20.0,bottom: 10.0),
-            child: TextField(
-              enabled: false,
-              obscureText: true,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: network.ssid,
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 16,
-          child: Padding(
-            padding: const EdgeInsets.only(left:20.0,right: 20.0,top:10.0,bottom: 20.0),
-            child: TextField(
-              onChanged: (text) {
-                password = text;
-              },
-              obscureText: true,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Password',
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-        flex: 10,
-          child: FlatButton(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20.0),bottomRight: Radius.circular(20.0)),
-            ),
-            color: Theme.of(context).accentColor,
-            textColor: Colors.white,
-            splashColor: Colors.white.withOpacity(0.35),
-            onPressed: () async {
-              debugPrint('Posting encrypted password');
-              await POST()
-                  .wifiJoin(
+          elevation: 0.0,
+          backgroundColor: Colors.white,
+          child: (network.encrypt == 'none')
+              ? NonEncryptedLogin(
+              network: network,
+              onSubmit: (network){
+                onSubmit2(network);
+              },)
+              : EncryptedLogin(
                   network: network,
-                  password: password,
-                  token:
-                  Provider.of<Token>(context, listen: false).tokenString)
-                  .then((WifiJoinCall httpCall) {
-                debugPrint('code is ${httpCall.code}');
-                if (httpCall.code == 0 || httpCall.code == 300) {
-                  //TODO: handle code = 300 which is a null response which means that the router is most likely already connected to that network.
-                  //TODO: pressing done on the keyboard should be the same as pressing apply
-                  //TODO: Loading screen after applying password
-                  var repeaterStatus =
-                  Provider.of<RepeaterStatus>(context, listen: false);
-                  repeaterStatus.updateStatus(status: 'Connected');
-                  repeaterStatus.updateSSID(ssid: network.ssid);
-                  Navigator.popAndPushNamed(context, '/home');
-                  debugPrint('Successfully connected');
-                }
-              });
-            },
-            child: Text(
-              'Connect',
-              style: kSettingsIDTextStyle.copyWith(
-                  color: Colors.white, fontSize: 18.0),
+                  onPWDSubmit: (network, pwd) {
+                    debugPrint('onPWDSubmit2');
+                    onPWDSubmit2(network, pwd);
+                  },
+                ),
+        );
+      },
+    );
+  }
+}
+
+class NonEncryptedLogin extends StatelessWidget {
+  final Network network;
+  final Function(Network) onSubmit;
+  NonEncryptedLogin({@required this.network, this.onSubmit});
+
+  @override
+  Widget build(BuildContext context) {
+    debugPrint('building nonencrypted login popup');
+    return SizedBox(
+      height: 150.0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: <Widget>[
+          Expanded(
+            flex: 16,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  left: 20.0, right: 20.0, top: 20.0, bottom: 20.0),
+              child: TextField(
+                enabled: false,
+                obscureText: true,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: network.ssid,
+                ),
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            flex: 10,
+            child: FlatButton(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(20.0),
+                    bottomRight: Radius.circular(20.0)),
+              ),
+              color: Theme.of(context).accentColor,
+              textColor: Colors.white,
+              splashColor: Colors.white.withOpacity(0.35),
+              onPressed: () async {
+                debugPrint('onPWDSubmit');
+                onSubmit(network);
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Connect',
+                style: kSettingsIDTextStyle.copyWith(
+                    color: Colors.white, fontSize: 18.0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class EncryptedLogin extends StatelessWidget {
+  final Network network;
+  final Function(Network, String) onPWDSubmit;
+  EncryptedLogin({@required this.network, this.onPWDSubmit});
+
+  @override
+  Widget build(BuildContext context) {
+    debugPrint('building encrypted login popup');
+    return SizedBox(
+      height: 250.0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: <Widget>[
+          Expanded(
+            flex: 16,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  left: 20.0, right: 20.0, top: 20.0, bottom: 10.0),
+              child: TextField(
+                enabled: false,
+                obscureText: true,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: network.ssid,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 16,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  left: 20.0, right: 20.0, top: 10.0, bottom: 20.0),
+              child: TextField(
+                onChanged: (text) {
+                  password = text;
+                },
+                obscureText: true,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Password',
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 10,
+            child: FlatButton(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(20.0),
+                    bottomRight: Radius.circular(20.0)),
+              ),
+              color: Theme.of(context).accentColor,
+              textColor: Colors.white,
+              splashColor: Colors.white.withOpacity(0.35),
+              onPressed: () async {
+                debugPrint('onPWDSubmit');
+                onPWDSubmit(network, password);
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Connect',
+                style: kSettingsIDTextStyle.copyWith(
+                    color: Colors.white, fontSize: 18.0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

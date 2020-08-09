@@ -43,19 +43,18 @@ class NetworkSubScreen extends ChangeNotifier {
 
 ///Returns Network repeater status
 class RepeaterStatus extends ChangeNotifier {
-  String _status;
+  bool _status;
   String _ssid;
-  void updateStatus({String status}) {
-    _status = status;
-    debugPrint('CHANGE NOTIFIER STATUS: $_status');
-    notifyListeners();
-  }
+
   void updateSSID({String ssid}) {
-    debugPrint('CHANGE NOTIFIER SSID: $_ssid');
     _ssid = ssid;
     notifyListeners();
   }
+  void updateStatus({bool status }) {
+    _status = status;
+    notifyListeners();
+  }
 
-  String get status => _status;
+  bool get status => _status;
   String get ssid => _ssid;
 }
