@@ -267,6 +267,7 @@ class WifiList extends StatelessWidget {
                   padding: const EdgeInsets.all(15),
                   itemCount: networkList.length,
                   itemBuilder: (BuildContext context, int index) {
+
                     //debugPrint(
                     //  'SSID: ${networkList[index].ssid} and signal: ${networkList[index].signal}');
                     return ListTile(
@@ -277,6 +278,7 @@ class WifiList extends StatelessWidget {
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
+
                           children: <Widget>[
                             networkList[index].securityIcon,
                             SizedBox(width: 5.0, height: 30.0),
@@ -416,6 +418,7 @@ class NonEncryptedLogin extends StatelessWidget {
       ),
     );
   }
+
 }
 
 class EncryptedLogin extends StatelessWidget {

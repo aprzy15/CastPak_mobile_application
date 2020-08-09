@@ -29,6 +29,7 @@ class _WifiJoinState extends State<WifiJoin> {
     return ModalProgressHUD(
       inAsyncCall: _loading,
       opacity: 0.15,
+
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: (widget.network.encrypt == 'none')
