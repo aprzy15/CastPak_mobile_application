@@ -6,13 +6,18 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
+int homeBuildCounter=0;
 
 //TODO: periodic RouterStatus Calls
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    homeBuildCounter = homeBuildCounter+1;
+    debugPrint('# of build of homepage: ${homeBuildCounter.toString()}');
     UpdateCalls(context: context).once();
-    UpdateCalls(context: context).start();
+    if(homeBuildCounter==1) {
+      UpdateCalls(context: context).start();
+    }
     //Periodic Update calls
     debugPrint('On Home Page');
     return Scaffold(
@@ -85,7 +90,6 @@ class Homepage extends StatelessWidget {
                             children: <Widget>[
                               SettingsCard(
                                 onTap:(){
-                                  UpdateCalls(context: context).stop();
                                   Navigator.pushNamed(context, '/network');},
                                 title: 'Network Settings',
                                 subtitle1: 'Type',
