@@ -43,18 +43,49 @@ class NetworkSubScreen extends ChangeNotifier {
 
 ///Returns Network repeater status
 class RepeaterStatus extends ChangeNotifier {
-  bool _status;
+  String _status;
   String _ssid;
 
   void updateSSID({String ssid}) {
+    debugPrint('UPDATING SSID with: $ssid');
     _ssid = ssid;
     notifyListeners();
   }
-  void updateStatus({bool status }) {
+  void updateStatus({String status }) {
     _status = status;
     notifyListeners();
   }
 
-  bool get status => _status;
+  String get status => _status;
   String get ssid => _ssid;
+}
+
+///----------------------------------------------///
+///             Encoder Notifiers                ///
+///----------------------------------------------///
+
+///Returns Encoder Status
+class EncoderStatus extends ChangeNotifier {
+  String _resolution;
+  String _videoQuality;
+  double  _videoQualityDouble;
+  String _status;
+
+  void updateRes({String resolution}) {
+    _resolution = resolution;
+    notifyListeners();
+  }
+  void updateQuality({String videoQuality, double videoQualityDouble}) {
+    _videoQuality = videoQuality;
+    _videoQualityDouble = videoQualityDouble;
+    notifyListeners();
+  }
+  void updateStatus({String status}) {
+    _status = status;
+    notifyListeners();
+  }
+  double get videoQualityDouble => _videoQualityDouble;
+  String get resolution => _resolution;
+  String get videoQuality => _videoQuality;
+  String get status => _status;
 }

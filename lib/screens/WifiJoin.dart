@@ -52,7 +52,6 @@ class _WifiJoinState extends State<WifiJoin> {
           padding: EdgeInsets.all(6.0),
           splashColor: Colors.white.withOpacity(0.35),
           onPressed: () {
-            //TODO: Loading for non encrypted password
             debugPrint('Posting non encrypted password');
           },
           child: Padding(
@@ -112,11 +111,10 @@ class _WifiJoinState extends State<WifiJoin> {
               debugPrint('code is ${httpCall.code}');
               if (httpCall.code == 0 || httpCall.code == 300) {
                 //TODO: handle code = 300 which is a null response which means that the router is most likely already connected to that network.
-                //TODO: pressing done on the keyboard should be the same as pressing apply
                 var repeaterStatus =
                     Provider.of<RepeaterStatus>(context, listen: false);
                 repeaterStatus.updateSSID(ssid: widget.network.ssid);
-                repeaterStatus.updateStatus(status: true);
+                repeaterStatus.updateStatus(status: 'Connected');
                 Navigator.pushReplacementNamed(context, '/home');
                 debugPrint('Successfully connected');
               }

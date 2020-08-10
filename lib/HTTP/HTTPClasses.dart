@@ -3,10 +3,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:flutter/material.dart';
-
+import 'dart:io';
 
 ///GET Calls===================================================================
 class GET {
+  ///----------------------------------------------///
+  ///               Calls to Router                ///
+  ///----------------------------------------------///
+
   ///Hello - returns configured and connected status
   Future<Hello> hello() async {
     final response =
@@ -87,10 +91,10 @@ class GET {
 
   ///Internet Reachable?
   Future<InternetReachable> internetReachable({token}) async {
-    final response = await http
-        .get('http://192.168.8.1/api/internet/reachable', headers: <String, String>{
-      'Authorization': token,
-    }).timeout(
+    final response = await http.get('http://192.168.8.1/api/internet/reachable',
+        headers: <String, String>{
+          'Authorization': token,
+        }).timeout(
       Duration(seconds: 4),
       onTimeout: () {
         return null;
@@ -111,13 +115,101 @@ class GET {
     }
   }
 
+  ///----------------------------------------------///
+  ///              Calls to Encoder                ///
+  ///----------------------------------------------///
 
+  ///Get Encoder components
+  Future<EncComponents> encSystemSettings({token}) async {
+    final response =
+        await http.get('http://192.168.8.225:2020/v1/components').timeout(
+      Duration(seconds: 3),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return EncComponents(code: 300);
+    } else {
+      // If the server did return a 200 OK response,
+      // then parse the JSON.
+      //debugPrint('test ${json.decode(response.body)}');
+      return EncComponents.fromJSON(json.decode(response.body));
+    }
+  }
+
+  ///Get Encoder Identification
+  Future<EncSystemID> encSystemID({token}) async {
+    final response =
+        await http.get('http://192.168.8.225:2020/v1/system').timeout(
+      Duration(seconds: 3),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return EncSystemID(code: 300);
+    } else {
+      // If the server did return a 200 OK response,
+      // then parse the JSON.
+      //debugPrint('test ${json.decode(response.body)}');
+      return EncSystemID.fromJSON(json.decode(response.body));
+    }
+  }
+
+  ///Get Encoder Configuration
+  Future<EncConfig> encConfig({token}) async {
+    final response = await http
+        .get('http://192.168.8.225:2020/v1/components/enc0/configuration')
+        .timeout(
+      Duration(seconds: 3),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return EncConfig(code: 300);
+    } else {
+      // If the server did return a 200 OK response,
+      // then parse the JSON.
+      //debugPrint('TEST: ${json.decode(response.body)}');
+      return EncConfig.fromJSON(json.decode(response.body));
+    }
+  }
   //TODO: api/modem/info GET call
 
-  //TODO: api/internet/reachable GET call
 }
 
-///POST Calls==================================================================
+///POST Calls=================================================================================
+class PUT {
+  ///updateStreamSettings
+  Future<UpdateStreamSettings> updateStreamSettings(
+      String audioSource, String resolution, int bitrate) async {
+    final response = await http
+        .put('http://192.168.8.225:2020/v1/components/enc0/configuration',
+            headers: <String, String>{
+              'Content-Type': 'application/json; charset=utf-8',
+            },
+            body:
+                '{"video_bitrate": {"value": $bitrate},"bitrate_mode": {"value": "constant"},"video_input": {"value": $audioSource},"audio_codec": {"value": "mpeg4_aac"},"audio_sample": {"value": "SAMPLE_48_khz"},"audio_bitrate_aac": {"value": 128},"latency_mode":{"value": "NORMAL"},"keyframe_interval": {"interval": 1000,"unit":"MILLISECONDS"},"scaling_resolution": {"value": $resolution},"limit_to_30_fps": {"value": true},"h264_level": {"value": "LVL3P1"},"h264_profile": {"value": "PROFILE_BASELINE"},"video_codec": {"value": "H264"},"h265_profile": {"value": "PROFILE_MAIN"}}')
+        .timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return UpdateStreamSettings(code: 300, response: null);
+    } else {
+      //String s = response.toString();
+      //debugPrint('RAW: ${response.body.toString()}');
+      return UpdateStreamSettings(
+          code: 200, response: response.body);
+    }
+  }
+}
+
+///POST Calls=================================================================================
 class POST {
   ///InitPWD - Initializes the router password
   Future<InitPWD> initPWD(newPwd) async {
@@ -327,7 +419,7 @@ class RepeaterInfoCall {
 class InternetReachable {
   final int code;
   final bool reachable;
-  InternetReachable({this.code,this.reachable});
+  InternetReachable({this.code, this.reachable});
   factory InternetReachable.fromJSON(Map<String, dynamic> json) {
     return InternetReachable(
       code: json['code'],
@@ -338,5 +430,69 @@ class InternetReachable {
 
 //TODO: api/modem/info class
 
-//TODO: api/repeater/info class
+///----------------------------------------------///
+///              Calls to Encoder                ///
+///----------------------------------------------///
 
+///Encoder Components class
+class EncComponents {
+  final int code;
+  final String name;
+  final bool active;
+  final bool valid;
+  EncComponents({this.name, this.active, this.valid, this.code});
+  factory EncComponents.fromJSON(List<dynamic> json) {
+    return EncComponents(
+      name: json[1]['name'],
+      active: json[1]['active'],
+      valid: json[1]['valid'],
+    );
+  }
+}
+
+///Encoder System Settings Class
+class EncSystemID {
+  final int code;
+  final String id;
+  EncSystemID({this.id, this.code});
+  factory EncSystemID.fromJSON(Map<String, dynamic> json) {
+    return EncSystemID(
+      id: json['device_id'],
+    );
+  }
+}
+
+///Encoder Configuration Class
+class EncConfig {
+  final int code;
+  final int bitrate;
+  final String bitrateMode;
+  final String videoInput;
+  final int audioBitrate;
+  final String resolution;
+  final List<dynamic> possibleResolutions;
+  EncConfig(
+      {this.code,
+      this.bitrate,
+      this.bitrateMode,
+      this.videoInput,
+      this.audioBitrate,
+      this.resolution,
+      this.possibleResolutions});
+  factory EncConfig.fromJSON(Map<String, dynamic> json) {
+    return EncConfig(
+      bitrate: json['video_bitrate']['value'],
+      bitrateMode: json['bitrate_mode']['value'],
+      videoInput: json['video_input']['value'],
+      audioBitrate: json['audio_bitrate_aac']['value'],
+      resolution: json['scaling_resolution']['value'],
+      possibleResolutions: json['scaling_resolution']['possible_values'],
+    );
+  }
+}
+
+class UpdateStreamSettings {
+  final int code;
+  final String response;
+  UpdateStreamSettings({this.response, this.code});
+}

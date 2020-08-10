@@ -24,6 +24,8 @@ int tileSelected;
 bool rescan;
 int buildCounter;
 
+//TODO: Unable to Connect to network dialog
+
 class WifiSubPage extends StatefulWidget {
   @override
   _WifiSubPageState createState() => _WifiSubPageState();
@@ -71,7 +73,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     //debugPrint('SSID on wifisubpage: ${repeaterStatus.ssid.toString()}');
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (repeaterStatus.status == true && rescan == false && buildCounter == 1) {
+      if (repeaterStatus.status == 'Connected' && rescan == false && buildCounter == 1) {
         debugPrint('conditions met');
         //_connectedWifiDialog(context: context,SSID:repeaterStatus.ssid.toString());
         showDialog<bool>(
@@ -162,7 +164,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     if (httpCall.code == 0 || httpCall.code == 300) {
                       var repeaterStatus =
                           Provider.of<RepeaterStatus>(context, listen: false);
-                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateStatus(status: 'Connected');
                       repeaterStatus.updateSSID(ssid: network.ssid);
                       Navigator.popAndPushNamed(context, '/home');
                       debugPrint('Successfully connected');
@@ -190,7 +192,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     if (httpCall.code == 0 || httpCall.code == 300) {
                       var repeaterStatus =
                       Provider.of<RepeaterStatus>(context, listen: false);
-                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateStatus(status: 'Connected');
                       repeaterStatus.updateSSID(ssid: network.ssid);
                       Navigator.popAndPushNamed(context, '/home');
                       debugPrint('Successfully connected to nonencrypted network');

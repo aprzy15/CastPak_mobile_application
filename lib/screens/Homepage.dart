@@ -7,13 +7,16 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 int homeBuildCounter=0;
+String SSID;
 
-//TODO: periodic RouterStatus Calls
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     homeBuildCounter = homeBuildCounter+1;
     debugPrint('# of build of homepage: ${homeBuildCounter.toString()}');
+    debugPrint('PROVIDER OF: ${Provider.of<RepeaterStatus>(context,listen: false).ssid}');
+    SSID = Provider.of<RepeaterStatus>(context,listen: false).ssid;
+    debugPrint('SSID: $SSID');
     UpdateCalls(context: context).once();
     if(homeBuildCounter==1) {
       UpdateCalls(context: context).start();
@@ -95,22 +98,20 @@ class Homepage extends StatelessWidget {
                                 subtitle1: 'Type',
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
-                                subAns1: 'Wi-Fi',
+                                subAns1: Text('Wi-Fi', style: kSettingsIDTextStyle),
                                 subAns2: Consumer<RepeaterStatus>(
-                                    builder: (context, repeaterStatus, child) {
-                                  return Text(repeaterStatus.ssid ?? "N/A",
-                                      style: kSettingsIDTextStyle);
-                                }),
+                                  builder: (context, repeaterStatus, child) {
+                                    return Text(repeaterStatus.ssid??'N/A', style: kSettingsIDTextStyle);
+                                  },
+                                ),
                                 subAns3: Consumer<RepeaterStatus>(
-                                    builder: (context, repeaterStatus, child) {
-                                      //debugPrint('CONSUMER STATUS: ${repeaterStatus.status}');
-                                  return Text((repeaterStatus.status==true)?'Connected':'Disconnected',
-                                      style: kSettingsIDTextStyle);
-                                }),
+                                  builder: (context, repeaterStatus, child) {
+                                    return Text(repeaterStatus.status??'N/A', style: kSettingsIDTextStyle);
+                                  },
+                                ),
                                 configured: Consumer<RepeaterStatus>(
                                     builder: (context, repeaterStatus, child) {
-                                      //debugPrint('CONSUMER STATUS: ${repeaterStatus.status}');
-                                      return (repeaterStatus.status==true)?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
+                                      return (repeaterStatus.status=='Connected')?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
                                     }),
                               ), //Network Settings
                               SizedBox(height: 5.0),
@@ -120,11 +121,26 @@ class Homepage extends StatelessWidget {
                                 subtitle1: 'Resolution',
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
-                                subAns1: '1080p',
-                                subAns2:
-                                    Text('100%', style: kSettingsIDTextStyle),
-                                subAns3:
-                                    Text('Connected', style: kSettingsIDTextStyle),
+                                subAns1: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(encoderStatus.resolution??'N/A', style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                subAns2: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(encoderStatus.videoQuality??'N/A', style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                subAns3: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(encoderStatus.status??'N/A', style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                configured:Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return (encoderStatus.status=='Connected')?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
+                                  },
+                                ),
                               ),
                               SizedBox(height: 5.0),
                               SettingsCard(
@@ -133,11 +149,9 @@ class Homepage extends StatelessWidget {
                                 subtitle1: 'Host',
                                 subtitle2: 'Account Name',
                                 subtitle3: 'Status',
-                                subAns1: 'SightCall',
-                                subAns2:
-                                    Text('Andy', style: kSettingsIDTextStyle),
-                                subAns3:
-                                    Text('Streaming', style: kSettingsIDTextStyle),
+                                subAns1: Text('SightCall', style: kSettingsIDTextStyle),
+                                subAns2:Text('Andy', style: kSettingsIDTextStyle),
+                                subAns3:Text('Streaming', style: kSettingsIDTextStyle),
                               ),
                             ],
                           ),
@@ -160,3 +174,4 @@ class Homepage extends StatelessWidget {
     );
   }
 }
+//Text(subAns1, style: kSettingsIDTextStyle),

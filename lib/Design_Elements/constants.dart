@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+const kMaxBitrate = 4000;
+
 const kBackgroundGradient = BoxDecoration(
   gradient: LinearGradient(
     begin: Alignment.centerLeft,
@@ -52,3 +54,5 @@ class CPDividerLine extends StatelessWidget {
 }
 
 const kSplashAlpha = 25;
+
+
