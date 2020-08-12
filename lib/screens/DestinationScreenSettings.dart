@@ -216,6 +216,7 @@ class RTMP_Page extends StatelessWidget {
               ),
             ),
           ),
+          //TODO: Programmatically add drop down menu items
           DropdownButton(
             isExpanded: true,
             focusColor: Color(0xFFFF0000),
@@ -229,7 +230,7 @@ class RTMP_Page extends StatelessWidget {
               ),
             ],
             onChanged: (value) {
-              //TODO:SetState Callback
+              update();
             },
           )
         ],
@@ -323,6 +324,7 @@ class PresetName extends StatelessWidget {
           padding: EdgeInsets.all(10.0),
           splashColor: Color(0xFFFFE0B2),
           onPressed: () {
+            //TODO: Save Preset Name and StreamKey+URL combo Map to device memory or something like that
           },
           child: Text(
             "Save",
