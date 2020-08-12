@@ -6,19 +6,20 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
-int homeBuildCounter=0;
+int homeBuildCounter = 0;
 String SSID;
 
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    homeBuildCounter = homeBuildCounter+1;
+    homeBuildCounter = homeBuildCounter + 1;
     debugPrint('# of build of homepage: ${homeBuildCounter.toString()}');
-    debugPrint('PROVIDER OF: ${Provider.of<RepeaterStatus>(context,listen: false).ssid}');
-    SSID = Provider.of<RepeaterStatus>(context,listen: false).ssid;
+    debugPrint(
+        'PROVIDER OF: ${Provider.of<RepeaterStatus>(context, listen: false).ssid}');
+    SSID = Provider.of<RepeaterStatus>(context, listen: false).ssid;
     debugPrint('SSID: $SSID');
     UpdateCalls(context: context).once();
-    if(homeBuildCounter==1) {
+    if (homeBuildCounter == 1) {
       UpdateCalls(context: context).start();
     }
     //Periodic Update calls
@@ -92,66 +93,107 @@ class Homepage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               SettingsCard(
-                                onTap:(){
-                                  Navigator.pushNamed(context, '/network');},
+                                onTap: () {
+                                  Navigator.pushNamed(context, '/network');
+                                },
                                 title: 'Network Settings',
                                 subtitle1: 'Type',
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
-                                subAns1: Text('Wi-Fi', style: kSettingsIDTextStyle),
+                                subAns1:
+                                    Text('Wi-Fi', style: kSettingsIDTextStyle),
                                 subAns2: Consumer<RepeaterStatus>(
                                   builder: (context, repeaterStatus, child) {
-                                    return Text(repeaterStatus.ssid??'N/A', style: kSettingsIDTextStyle);
+                                    return Text(repeaterStatus.ssid ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
                                   },
                                 ),
                                 subAns3: Consumer<RepeaterStatus>(
                                   builder: (context, repeaterStatus, child) {
-                                    return Text(repeaterStatus.status??'N/A', style: kSettingsIDTextStyle);
+                                    return Text(repeaterStatus.status ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
                                   },
                                 ),
                                 configured: Consumer<RepeaterStatus>(
                                     builder: (context, repeaterStatus, child) {
-                                      return (repeaterStatus.status=='Connected')?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
-                                    }),
+                                  return (repeaterStatus.status == 'Connected')
+                                      ? Container(color: Color(0xFF14D800))
+                                      : Container(color: Color(0xFFFF0000));
+                                }),
                               ), //Network Settings
                               SizedBox(height: 5.0),
                               SettingsCard(
-                                onTap:(){ Navigator.pushNamed(context, '/stream');},
+                                onTap: () {
+                                  Navigator.pushNamed(context, '/stream');
+                                },
                                 title: 'Stream Setting',
                                 subtitle1: 'Resolution',
                                 subtitle2: 'Quality',
                                 subtitle3: 'Status',
                                 subAns1: Consumer<EncoderStatus>(
                                   builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.resolution??'N/A', style: kSettingsIDTextStyle);
+                                    return Text(
+                                        encoderStatus.resolution ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
                                   },
                                 ),
                                 subAns2: Consumer<EncoderStatus>(
                                   builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.videoQuality??'N/A', style: kSettingsIDTextStyle);
+                                    return Text(
+                                        encoderStatus.videoQuality ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
                                   },
                                 ),
                                 subAns3: Consumer<EncoderStatus>(
                                   builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.status??'N/A', style: kSettingsIDTextStyle);
+                                    return Text(encoderStatus.status ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
                                   },
                                 ),
-                                configured:Consumer<EncoderStatus>(
+                                configured: Consumer<EncoderStatus>(
                                   builder: (context, encoderStatus, child) {
-                                    return (encoderStatus.status=='Connected')?Container(color: Color(0xFF14D800)):Container(color: Color(0xFFFF0000));
+                                    return (encoderStatus.status == 'Connected')
+                                        ? Container(color: Color(0xFF14D800))
+                                        : Container(color: Color(0xFFFF0000));
                                   },
                                 ),
                               ),
                               SizedBox(height: 5.0),
                               SettingsCard(
-                                onTap:(){ Navigator.pushNamed(context, '/destination');},
+                                onTap: () {
+                                  Navigator.pushNamed(context, '/destination');
+                                },
                                 title: 'Destination Settings',
-                                subtitle1: 'Host',
-                                subtitle2: 'Account Name',
+                                subtitle1: 'Type',
+                                subtitle2: 'Host',
                                 subtitle3: 'Status',
-                                subAns1: Text('SightCall', style: kSettingsIDTextStyle),
-                                subAns2:Text('Andy', style: kSettingsIDTextStyle),
-                                subAns3:Text('Streaming', style: kSettingsIDTextStyle),
+                                subAns1: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(encoderStatus.type ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                subAns2: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(encoderStatus.host ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                subAns3: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return Text(
+                                        encoderStatus.streamingStatus ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                configured: Consumer<EncoderStatus>(
+                                  builder: (context, encoderStatus, child) {
+                                    return (encoderStatus.streamingStatus ==
+                                            'Streaming')
+                                        ? Container(color: Color(0xFF14D800))
+                                        : Container(color: Color(0xFFFF0000));
+                                  },
+                                ),
                               ),
                             ],
                           ),

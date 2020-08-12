@@ -1,19 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:provider/provider.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:flutter/material.dart';
-import 'package:castpak_application/Widgets/StreamStatusCard.dart';
-import 'package:castpak_application/Widgets/SettingsCard.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:provider/provider.dart';
-import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 
-double _currentSliderValue = 50;
+
+double _currentSliderValue=50;
 
 class StreamSettingsScreen extends StatefulWidget {
   @override
@@ -25,7 +16,7 @@ class StreamSettingsScreen extends StatefulWidget {
 class _StreamSettingsScreenState extends State<StreamSettingsScreen> {
   String _audioVal = 'hdmi';
   String _videoVal = 'RES_1920X1080';
-  int _currentBitrate = 2000;
+  int _currentBitrate;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -219,8 +210,6 @@ class _StreamSettingsScreenState extends State<StreamSettingsScreen> {
                             debugPrint('MATH: ${(((value*(kMaxBitrate-250))/100)+250)}');
                             setState(() {
                               _currentSliderValue=value;
-
-                              _currentBitrate = (((value*(kMaxBitrate-250))/100)+250).round().toInt();
                             });
                           },
                         )
@@ -237,6 +226,7 @@ class _StreamSettingsScreenState extends State<StreamSettingsScreen> {
                         padding: EdgeInsets.all(8.0),
                         splashColor: Color(0xFFFFE0B2),
                         onPressed: () async{
+                          _currentBitrate = (((_currentSliderValue*(kMaxBitrate-250))/100)+250).round().toInt();
                           debugPrint('Setting audio: $_audioVal');
                           debugPrint('Setting resolution: $_videoVal');
                           debugPrint('Setting bitrate: ${_currentBitrate.toString()}');

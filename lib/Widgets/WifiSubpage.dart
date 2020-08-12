@@ -5,12 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
 import 'package:castpak_application/screens/WifiJoin.dart';
-import 'package:provider/provider.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/screens/WifiJoin.dart';
-import 'package:castpak_application/main.dart';
+
 
 List<Network> networkList = <Network>[];
 List<String> wifiSSIDs = <String>[];
@@ -39,7 +36,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
     //String status = repeaterStatus.status;
     //debugPrint('SSID is: ${repeaterStatus.ssid.toString()}');
     //debugPrint('State of Rescan: $rescan');
-    if (repeaterStatus.status == false || rescan == true || repeaterStatus.status == null) {
+    if (repeaterStatus.status == 'Disconnected' || rescan == true || repeaterStatus.status == null) {
       debugPrint('DISCONNECTED: SCANNING FOR NETWORKS');
       Future.delayed(const Duration(milliseconds: 700), () async {
         networkList.clear();

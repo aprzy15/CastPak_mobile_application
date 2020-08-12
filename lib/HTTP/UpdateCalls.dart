@@ -60,7 +60,7 @@ Future<void> makeCalls(context) async {
       .then((RepeaterInfoCall httpCall) {
     //var routerStatus = Provider.of<RouterStatus>(context, listen: false);
     //debugPrint('RepeaterInfo Call Code: ${httpCall.code.toString()}');
-    debugPrint('Repeater SSID: ${httpCall.ssid}');
+    debugPrint('-Repeater SSID: ${httpCall.ssid}');
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     repeaterStatus.updateSSID(ssid: httpCall.ssid);
   });
@@ -70,11 +70,11 @@ Future<void> makeCalls(context) async {
       .then((InternetReachable httpCall) {
     //var routerStatus = Provider.of<RouterStatus>(context, listen: false);
     //debugPrint('RepeaterInfo Call Code: ${httpCall.code.toString()}');
-    debugPrint('Internet Reachable?: ${httpCall.reachable.toString()}');
+    //debugPrint('Internet Reachable?: ${httpCall.reachable.toString()}');
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     bool reachable = httpCall.reachable??false;
     String status =  reachable?'Connected':'Disconnected';
-    debugPrint('Repeater Status: $status');
+    debugPrint('-Repeater Status: $status');
     repeaterStatus.updateStatus(status: status);
   });
   GET().encSystemID().then((EncSystemID httpCall) {
@@ -85,16 +85,25 @@ Future<void> makeCalls(context) async {
     //debugPrint('Encoder valid? : ${httpCall.valid}');
     var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
     String valid = (httpCall.valid==true)?'Connected':'Disconnected';
-    debugPrint('Encoder connected? : $valid');
+    debugPrint('--Encoder connected? : $valid');
     encoderStatus.updateStatus(status: valid);
   });
   GET().encConfig().then((EncConfig httpCall) {
-    debugPrint('Encoder Bitrate %: ${getVideoQuality(httpCall.bitrate)}');
-    debugPrint('Encoder Resolution: ${videoResolutions[httpCall.resolution]}');
+    debugPrint('--Encoder Bitrate %: ${getVideoQuality(httpCall.bitrate)}');
+    debugPrint('--Encoder Resolution: ${videoResolutions[httpCall.resolution]}');
     var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
     encoderStatus.updateRes(resolution: videoResolutions[httpCall.resolution]);
     encoderStatus.updateQuality(videoQuality: getVideoQuality(httpCall.bitrate??2000),videoQualityDouble: getVideoQualityDouble(httpCall.bitrate??2000));
-
+  });
+  GET().destSettings().then((DestSettings httpCall){
+    debugPrint('---Destination Host: ${httpCall.service[0].toUpperCase()+httpCall.service.substring(1)}');
+    debugPrint('---Destination Account: ${httpCall.type.toString()}');
+    debugPrint('---Destination Status: ${httpCall.active.toString()}');
+    var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
+    String type = httpCall.type.toUpperCase();
+    String host = httpCall.service[0].toUpperCase()+httpCall.service.substring(1);
+    String status = (httpCall.active)?'Streaming':'Disconnected';
+    encoderStatus.updateDestination(type: type,host: host,streamingStatus:status);
   });
 
 }

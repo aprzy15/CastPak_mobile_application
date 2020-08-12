@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const kMaxBitrate = 4000;
+const kMaxBitrate = 5000;
 
 const kBackgroundGradient = BoxDecoration(
   gradient: LinearGradient(

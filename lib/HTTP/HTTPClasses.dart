@@ -115,12 +115,14 @@ class GET {
     }
   }
 
+  //TODO: api/modem/info GET call
+
   ///----------------------------------------------///
   ///              Calls to Encoder                ///
   ///----------------------------------------------///
 
   ///Get Encoder components
-  Future<EncComponents> encSystemSettings({token}) async {
+  Future<EncComponents> encSystemSettings() async {
     final response =
         await http.get('http://192.168.8.225:2020/v1/components').timeout(
       Duration(seconds: 3),
@@ -139,7 +141,7 @@ class GET {
   }
 
   ///Get Encoder Identification
-  Future<EncSystemID> encSystemID({token}) async {
+  Future<EncSystemID> encSystemID() async {
     final response =
         await http.get('http://192.168.8.225:2020/v1/system').timeout(
       Duration(seconds: 3),
@@ -158,7 +160,7 @@ class GET {
   }
 
   ///Get Encoder Configuration
-  Future<EncConfig> encConfig({token}) async {
+  Future<EncConfig> encConfig() async {
     final response = await http
         .get('http://192.168.8.225:2020/v1/components/enc0/configuration')
         .timeout(
@@ -176,11 +178,30 @@ class GET {
       return EncConfig.fromJSON(json.decode(response.body));
     }
   }
-  //TODO: api/modem/info GET call
 
+  ///Get Destination Settings
+  Future<DestSettings> destSettings() async {
+    final response = await http
+        .get('http://192.168.8.225:2020/v1/components/enc0/outputs/output3')
+        .timeout(
+      Duration(seconds: 3),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return DestSettings(code: 300);
+    } else {
+      //debugPrint('===================DESTINATION CALL RAW: ${json.decode(response.body)}');
+      // If the server did return a 200 OK response,
+      // then parse the JSON.
+      //debugPrint('TEST: ${json.decode(response.body)}');
+      return DestSettings.fromJSON(json.decode(response.body));
+    }
+  }
 }
 
-///POST Calls=================================================================================
+///PUT Calls=================================================================================
 class PUT {
   ///updateStreamSettings
   Future<UpdateStreamSettings> updateStreamSettings(
@@ -204,6 +225,32 @@ class PUT {
       //String s = response.toString();
       //debugPrint('RAW: ${response.body.toString()}');
       return UpdateStreamSettings(
+          code: 200, response: response.body);
+    }
+  }
+
+  ///updateDestSettings
+  Future<UpdateDestSettings> updateDestSettings(
+      bool active, String rtmpServiceData) async {
+    final response = await http
+        .put('http://192.168.8.225:2020/v1/components/enc0/outputs/output3',
+        headers: <String, String>{
+          'Content-Type': 'application/json;charset=UTF-8',
+        },
+        body:
+        '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
+        .timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return UpdateDestSettings(code: 300, response: null);
+    } else {
+      //String s = response.toString();
+      debugPrint('RAW DEST PUT: ${response.body.toString()}');
+      return UpdateDestSettings(
           code: 200, response: response.body);
     }
   }
@@ -490,9 +537,45 @@ class EncConfig {
     );
   }
 }
-
+///Encoder Update Encoder Settings PUT
 class UpdateStreamSettings {
   final int code;
   final String response;
   UpdateStreamSettings({this.response, this.code});
 }
+
+///GET Stream Destination Settings
+class DestSettings {
+  final int code;
+  final String name;
+  final bool active;
+  final String type;
+  // ignore: non_constant_identifier_names
+  final List<String> RTMP_Status;
+  final String service;
+  // ignore: non_constant_identifier_names
+  final String RTMP_Service_Data;
+
+  DestSettings(
+      {this.code,
+        // ignore: non_constant_identifier_names
+        this.name,this.active,this.type,this.RTMP_Status,this.service,this.RTMP_Service_Data});
+  factory DestSettings.fromJSON(Map<String, dynamic> json) {
+    return DestSettings(
+      name: json['name'],
+      active: json['active'],
+      type: json['identifier']['type'],
+      RTMP_Status: json['rtmp_status'],
+      service: json['identifier']['rtmp_service']['value'],
+      RTMP_Service_Data: json['rtmp_service_data'],
+    );
+  }
+}
+
+///Encoder Update Destination Settings PUT
+class UpdateDestSettings {
+  final int code;
+  final String response;
+  UpdateDestSettings({this.response, this.code});
+}
+

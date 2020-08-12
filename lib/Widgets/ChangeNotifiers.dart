@@ -70,6 +70,9 @@ class EncoderStatus extends ChangeNotifier {
   String _videoQuality;
   double  _videoQualityDouble;
   String _status;
+  String _host;
+  String _type;
+  String _streamingStatus;
 
   void updateRes({String resolution}) {
     _resolution = resolution;
@@ -84,6 +87,16 @@ class EncoderStatus extends ChangeNotifier {
     _status = status;
     notifyListeners();
   }
+  void updateDestination({String host, String type, String streamingStatus}){
+    _type = type;
+    _host = host;
+    _streamingStatus = streamingStatus;
+    notifyListeners();
+  }
+
+  String get streamingStatus => _streamingStatus;
+  String get type => _type;
+  String get host => _host;
   double get videoQualityDouble => _videoQualityDouble;
   String get resolution => _resolution;
   String get videoQuality => _videoQuality;
