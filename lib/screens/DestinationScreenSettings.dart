@@ -488,6 +488,7 @@ class PresetName extends StatelessWidget {
               urlKey[1] = _streamKey;
               await prefs.setStringList(_presetName, urlKey);
               addToPresetList(_presetName);
+              _currentDropDown = _presetName;
             }
             update();
           },
