@@ -15,7 +15,7 @@ Map<String,String> videoResolutions = Map.fromIterables(encResolutions,actResolu
 
 
 
-const oneSec = const Duration(seconds: 5);
+const oneSec = const Duration(seconds: 10);
 bool end;
 
 String getVideoQuality(int bitrate){
