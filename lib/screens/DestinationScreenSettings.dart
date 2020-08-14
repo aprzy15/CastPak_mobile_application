@@ -29,7 +29,7 @@ var _urlController = TextEditingController();
 
 void startPresetList() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
+  //prefs.clear();//
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   presetKeys.forEach((element) {
