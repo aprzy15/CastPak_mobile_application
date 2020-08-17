@@ -5,12 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
 import 'package:castpak_application/screens/WifiJoin.dart';
-import 'package:provider/provider.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/screens/WifiJoin.dart';
-import 'package:castpak_application/main.dart';
+
 
 List<Network> networkList = <Network>[];
 List<String> wifiSSIDs = <String>[];
@@ -23,6 +20,8 @@ bool _wifiLoading = false;
 int tileSelected;
 bool rescan;
 int buildCounter;
+
+//TODO: Unable to Connect to network dialog
 
 class WifiSubPage extends StatefulWidget {
   @override
@@ -37,7 +36,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
     //String status = repeaterStatus.status;
     //debugPrint('SSID is: ${repeaterStatus.ssid.toString()}');
     //debugPrint('State of Rescan: $rescan');
-    if (repeaterStatus.status == false || rescan == true || repeaterStatus.status == null) {
+    if (repeaterStatus.status == 'Disconnected' || rescan == true || repeaterStatus.status == null) {
       debugPrint('DISCONNECTED: SCANNING FOR NETWORKS');
       Future.delayed(const Duration(milliseconds: 700), () async {
         networkList.clear();
@@ -71,7 +70,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     //debugPrint('SSID on wifisubpage: ${repeaterStatus.ssid.toString()}');
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (repeaterStatus.status == true && rescan == false && buildCounter == 1) {
+      if (repeaterStatus.status == 'Connected' && rescan == false && buildCounter == 1) {
         debugPrint('conditions met');
         //_connectedWifiDialog(context: context,SSID:repeaterStatus.ssid.toString());
         showDialog<bool>(
@@ -162,7 +161,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     if (httpCall.code == 0 || httpCall.code == 300) {
                       var repeaterStatus =
                           Provider.of<RepeaterStatus>(context, listen: false);
-                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateStatus(status: 'Connected');
                       repeaterStatus.updateSSID(ssid: network.ssid);
                       Navigator.popAndPushNamed(context, '/home');
                       debugPrint('Successfully connected');
@@ -190,7 +189,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
                     if (httpCall.code == 0 || httpCall.code == 300) {
                       var repeaterStatus =
                       Provider.of<RepeaterStatus>(context, listen: false);
-                      repeaterStatus.updateStatus(status: true);
+                      repeaterStatus.updateStatus(status: 'Connected');
                       repeaterStatus.updateSSID(ssid: network.ssid);
                       Navigator.popAndPushNamed(context, '/home');
                       debugPrint('Successfully connected to nonencrypted network');

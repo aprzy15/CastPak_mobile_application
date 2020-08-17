@@ -9,7 +9,7 @@ class SettingsCard extends StatefulWidget {
   final String subtitle1;
   final String subtitle2;
   final String subtitle3;
-  final String subAns1;
+  final Widget subAns1;
   final Widget subAns2;
   final Widget subAns3;
   final VoidCallback onTap;
@@ -46,7 +46,7 @@ class _SettingsCardState extends State<SettingsCard> {
   String subtitle1;
   String subtitle2;
   String subtitle3;
-  String subAns1;
+  Widget subAns1;
   Widget subAns2;
   Widget subAns3;
   final VoidCallback onTap;
@@ -96,7 +96,7 @@ class _SettingsCardState extends State<SettingsCard> {
                               children: <Widget>[
                                 Text(subtitle1,
                                     style: kSettingSubTitleTextStyle),
-                                Text(subAns1, style: kSettingsIDTextStyle),
+                                subAns1,
                               ],
                             ),
                             Column(
@@ -104,7 +104,7 @@ class _SettingsCardState extends State<SettingsCard> {
                               children: <Widget>[
                                 Text(subtitle2,
                                     style: kSettingSubTitleTextStyle),
-                                subAns2
+                                subAns2,
                               ],
                             ),
                             Column(

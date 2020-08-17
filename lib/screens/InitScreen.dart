@@ -50,10 +50,10 @@ void initCalls(context, buildCounter) {
       debugPrint('ROUTER STATUS GET');
       debugPrint('CONNECTED: ${httpCall.connected.toString()}');
       debugPrint('CONFIGURED: ${httpCall.configured.toString()}');
-      //String connected = (httpCall.connected)?'Connected':'Disconnected';//TODO Change second connected to disconnected
+      //String connected = (httpCall.connected)?'Connected':'Disconnected';
       //debugPrint('CONNECTED STATUS: $connected');
-      var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-      repeaterStatus.updateStatus(status: httpCall.connected);
+      //var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
+      //repeaterStatus.updateStatus(status: httpCall.connected);
       if (httpCall.connected == true) {
         if (httpCall.configured == true) {
           //Goto login screen
@@ -70,7 +70,7 @@ void initCalls(context, buildCounter) {
 
         routerStatus.update(httpCall);
         Navigator.pushReplacementNamed(_initContext, '/home');
-        _showMyDialog(
+        _showMyDialogInit(
             context: context,
             titleString: "Can't Connect",
             bodyString:
@@ -82,7 +82,7 @@ void initCalls(context, buildCounter) {
   }
 }
 
-Future<void> _showMyDialog(
+Future<void> _showMyDialogInit(
     {context, titleString, bodyString, leftButton, rightButton}) async {
   return showDialog<void>(
     context: context,
