@@ -64,7 +64,8 @@ class _LoginState extends State<Login> {
                     POST().loginPWD(password).then((LoginPWD httpCall) async {
                       var tokenString =
                           Provider.of<Token>(context, listen: false);
-                      debugPrint(httpCall.code.toString());
+                      debugPrint('Results from Login POST');
+                      debugPrint('CODE: ${httpCall.code.toString()}');
                       if (httpCall.code == 0) {
                         tokenString.update(httpCall);
                         await getRouterInfo(context: context);

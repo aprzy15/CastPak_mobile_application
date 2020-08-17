@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
+import 'package:flutter/material.dart';
+
 
 ///GET Calls===================================================================
 class GET {
@@ -36,14 +37,16 @@ class GET {
         .get('http://192.168.8.1/api/repeater/scan', headers: <String, String>{
       'Authorization': token,
     }).timeout(
-      Duration(seconds: 10),
+      Duration(seconds: 20),
       onTimeout: () {
+        debugPrint('WARNING: Wifi scan timed out');
         return null;
       },
     );
     if (response == null) {
       return Wifis(code: 300, wifis: null);
     } else {
+      debugPrint(json.decode(response.body).toString());
       if (response.statusCode == 200) {
         // If the server did return a 200 OK response,
         // then parse the JSON.
@@ -62,7 +65,7 @@ class GET {
         .get('http://192.168.8.1/api/repeater/info', headers: <String, String>{
       'Authorization': token,
     }).timeout(
-      Duration(seconds: 5),
+      Duration(seconds: 4),
       onTimeout: () {
         return null;
       },
@@ -81,9 +84,35 @@ class GET {
       }
     }
   }
-  //TODO: api/modem/info GET call
 
-  //TODO: api/repeater/info GET call
+  ///Internet Reachable?
+  Future<InternetReachable> internetReachable({token}) async {
+    final response = await http
+        .get('http://192.168.8.1/api/internet/reachable', headers: <String, String>{
+      'Authorization': token,
+    }).timeout(
+      Duration(seconds: 4),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return InternetReachable(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return InternetReachable.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to determine internet reachability');
+      }
+    }
+  }
+
+
+  //TODO: api/modem/info GET call
 
   //TODO: api/internet/reachable GET call
 }
@@ -294,8 +323,20 @@ class RepeaterInfoCall {
   }
 }
 
+///InternetReachable - boolean based on internet connection
+class InternetReachable {
+  final int code;
+  final bool reachable;
+  InternetReachable({this.code,this.reachable});
+  factory InternetReachable.fromJSON(Map<String, dynamic> json) {
+    return InternetReachable(
+      code: json['code'],
+      reachable: json['reachable'],
+    );
+  }
+}
+
 //TODO: api/modem/info class
 
 //TODO: api/repeater/info class
 
-//TODO: api/internet/reachable class
