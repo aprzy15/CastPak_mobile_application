@@ -29,7 +29,7 @@ var _urlController = TextEditingController();
 
 void startPresetList() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
+  //prefs.clear();
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   presetKeys.forEach((element) {
@@ -45,7 +45,6 @@ void startPresetList() async {
 
 Future<void> getPresetList() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   debugPrint('KEY LIST : ${presetList.toString()}');
@@ -53,7 +52,6 @@ Future<void> getPresetList() async {
 
 void addToPresetList(String key) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   presetList.add(DropdownMenuItem(
@@ -76,7 +74,7 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final double boxHeight = MediaQuery.of(context).size.height-190;
+    final double boxHeight = MediaQuery.of(context).size.height - 190;
 
     //getPresetList();
     return Scaffold(
@@ -134,7 +132,7 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                 ),
               ),
               child: NotificationListener<OverscrollIndicatorNotification>(
-                onNotification: (OverscrollIndicatorNotification overScroll){
+                onNotification: (OverscrollIndicatorNotification overScroll) {
                   overScroll.disallowGlow();
                   return false;
                 },
@@ -142,7 +140,8 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                   scrollDirection: Axis.vertical,
                   physics: ClampingScrollPhysics(),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 35,vertical: 20),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 35, vertical: 20),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxHeight: boxHeight,
@@ -193,40 +192,53 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                               ),
                             ),
                           ),
-                          Expanded(flex: 10,
-                          child: Container()),
+                          Expanded(flex: 10, child: Container()),
 
                           ///+++++++++++++++++++++++++++++++++++++++++++++++
-                          (_dropDownSelection=='RTMP')?GetRtmpPresetText():Container(),
-                          (_dropDownSelection=='RTMP')?GetRtmpPresetList(update: () {
-                            setState(() {});
-                          }):Container(),
-                          Expanded(flex: 10,
-                              child: Container()),
-                          (_dropDownSelection=='RTMP')?GetStreamKey():Container(),
-                          Expanded(flex: 10,
-                              child: Container()),
-                          (_dropDownSelection=='RTMP')?GetStreamURL():Container(),
-                          (_dropDownSelection=='RTMP' && _readOnly==false)?GetPresetSwitch(
-                            update: (switchVal) {
-                              setState(() {
-                                _switchVal = switchVal;
-                              });
-                            },
-                          ):Container(),
-                          (_switchVal==true && _readOnly==false)
+                          (_dropDownSelection == 'RTMP')
+                              ? GetRtmpPresetText()
+                              : Container(),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetRtmpPresetList(update: () {
+                                  setState(() {});
+                                })
+                              : Container(),
+                          Expanded(flex: 10, child: Container()),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetStreamKey()
+                              : Container(),
+                          Expanded(flex: 10, child: Container()),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetStreamURL()
+                              : Container(),
+                          (_dropDownSelection == 'RTMP' && _readOnly == false)
+                              ? GetPresetSwitch(
+                                  update: (switchVal) {
+                                    setState(() {
+                                      _switchVal = switchVal;
+                                    });
+                                  },
+                                )
+                              : Container(),
+                          (_switchVal == true && _readOnly == false)
                               ? GetPresetSave(update: () {
                                   setState(() {});
                                 })
-                              :(_currentDropDown!='NEW' && _dropDownSelection=='RTMP')? GetPresetDelete(update: (){setState(() {
-
-                              });},):Container(),
+                              : (_currentDropDown != 'NEW' &&
+                                      _dropDownSelection == 'RTMP')
+                                  ? GetPresetDelete(
+                                      update: () {
+                                        setState(() {});
+                                      },
+                                    )
+                                  : Container(),
                           Expanded(
-                            flex:15,
+                            flex: 15,
                             child: Container(),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(left: 60,right:60.0,bottom: 30),
+                            padding: const EdgeInsets.only(
+                                left: 60, right: 60.0, bottom: 30),
                             child: FlatButton(
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(3.0)),
@@ -237,7 +249,6 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                               padding: EdgeInsets.all(12.0),
                               splashColor: Color(0xFFFFE0B2),
                               onPressed: () async {
-                                //TODO: PUT CALL TO START STREAM
                                 String address = _streamURL + '/' + _streamKey;
                                 setState(() {
                                   _loading = true;
@@ -298,7 +309,7 @@ class GetRtmpPresetText extends StatelessWidget {
     );
   }
 }
-//TODO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 class GetRtmpPresetList extends StatelessWidget {
   final Function update;
   GetRtmpPresetList({@required this.update});
@@ -446,8 +457,8 @@ class GetPresetSave extends StatelessWidget {
             flex: 1,
           ),
           FlatButton(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(3.0)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(3.0)),
             color: Color(0xFF757575),
             textColor: Colors.white,
             disabledColor: Colors.grey,
@@ -457,7 +468,7 @@ class GetPresetSave extends StatelessWidget {
             onPressed: () async {
               debugPrint('SAVING PRESET======================');
               SharedPreferences prefs = await SharedPreferences.getInstance();
-              debugPrint('STREAMURL: ${urlKey}');
+              debugPrint('STREAMURL: $urlKey');
               if (presetKeys.contains(_presetName) == true) {
                 _showMyDialog(
                     context: context,
@@ -472,7 +483,7 @@ class GetPresetSave extends StatelessWidget {
                 await prefs.setStringList(_presetName, urlKey);
                 addToPresetList(_presetName);
                 _currentDropDown = _presetName;
-                _readOnly=true;
+                _readOnly = true;
               }
               update();
             },
@@ -511,19 +522,20 @@ class GetPresetDelete extends StatelessWidget {
           debugPrint(
               'REMOVING PRESET=======================================================================================================');
           SharedPreferences prefs = await SharedPreferences.getInstance();
-          debugPrint('DELETING: ${_currentDropDown}');
+          debugPrint('DELETING: $_currentDropDown');
           prefs.remove(_currentDropDown);
           presetList.forEach((element) {
             debugPrint('ELEMENT : ${element.value}');
           });
-          presetList.removeWhere((element) => element.value == _currentDropDown);
+          presetList
+              .removeWhere((element) => element.value == _currentDropDown);
           presetList.forEach((element) {
             debugPrint('ELEMENT Post : ${element.value}');
           });
           //presetList.removeWhere((element) => element.value == _currentDropDown);
           debugPrint('NEW PRESET LIST: ${presetList.toString()}');
           _currentDropDown = 'NEW';
-          _readOnly=false;
+          _readOnly = false;
           getPresetList();
           update();
         },
@@ -668,7 +680,7 @@ class DeletePreset extends StatelessWidget {
         debugPrint(
             'REMOVING PRESET=======================================================================================================');
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        debugPrint('DELETING: ${_currentDropDown}');
+        debugPrint('DELETING: $_currentDropDown');
         prefs.remove(_currentDropDown);
         presetList.forEach((element) {
           debugPrint('ELEMENT : ${element.value}');
@@ -778,7 +790,7 @@ class PresetName extends StatelessWidget {
           onPressed: () async {
             debugPrint('SAVING PRESET======================');
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            debugPrint('STREAMURL: ${urlKey}');
+            debugPrint('STREAMURL: $urlKey');
             if (presetKeys.contains(_presetName) == true) {
               _showMyDialog(
                   context: context,

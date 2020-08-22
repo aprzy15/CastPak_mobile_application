@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
-import 'package:castpak_application/HTTP/NetworkCalls.dart';
 
 ///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
@@ -51,7 +50,8 @@ class RepeaterStatus extends ChangeNotifier {
     _ssid = ssid;
     notifyListeners();
   }
-  void updateStatus({String status }) {
+
+  void updateStatus({String status}) {
     _status = status;
     notifyListeners();
   }
@@ -68,7 +68,7 @@ class RepeaterStatus extends ChangeNotifier {
 class EncoderStatus extends ChangeNotifier {
   String _resolution;
   String _videoQuality;
-  double  _videoQualityDouble;
+  double _videoQualityDouble;
   String _status;
   String _host;
   String _type;
@@ -78,16 +78,19 @@ class EncoderStatus extends ChangeNotifier {
     _resolution = resolution;
     notifyListeners();
   }
+
   void updateQuality({String videoQuality, double videoQualityDouble}) {
     _videoQuality = videoQuality;
     _videoQualityDouble = videoQualityDouble;
     notifyListeners();
   }
+
   void updateStatus({String status}) {
     _status = status;
     notifyListeners();
   }
-  void updateDestination({String host, String type, String streamingStatus}){
+
+  void updateDestination({String host, String type, String streamingStatus}) {
     _type = type;
     _host = host;
     _streamingStatus = streamingStatus;

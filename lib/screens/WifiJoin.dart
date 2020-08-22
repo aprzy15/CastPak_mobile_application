@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
 
@@ -29,12 +27,11 @@ class _WifiJoinState extends State<WifiJoin> {
     return ModalProgressHUD(
       inAsyncCall: _loading,
       opacity: 0.15,
-
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: (widget.network.encrypt == 'none')
-          ? nonEncryptedLogin(context)
-          : encryptedLogin(context),
+            ? nonEncryptedLogin(context)
+            : encryptedLogin(context),
       ),
     );
   }

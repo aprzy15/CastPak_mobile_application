@@ -8,7 +8,6 @@ import 'package:castpak_application/screens/DestinationScreenSettings.dart';
 import 'package:castpak_application/screens/StreamSettingsScreen.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/screens/WifiJoin.dart';
 
 void main() => runApp(CastPakApp());
 
@@ -35,10 +34,10 @@ class CastPakApp extends StatelessWidget {
           primaryColorLight: Color(0xFFFFE0B2),
           accentColor: Colors.orange, // Color(0xCCed8f03),
           primaryTextTheme: TextTheme(
-            body1: TextStyle(
+            bodyText1: TextStyle(
               color: Color(0xFF212121),
             ),
-            subtitle: TextStyle(
+            subtitle2: TextStyle(
               color: Color(0xFF757575),
             ),
           ),
@@ -57,7 +56,6 @@ class CastPakApp extends StatelessWidget {
           '/network': (context) => NetworkSettingsScreen(),
           '/destination': (context) => DestinationScreenSettings(),
           '/stream': (context) => StreamSettingsScreen(),
-          '/wifiJoin': (context) => WifiJoin(),
         },
       ),
     );

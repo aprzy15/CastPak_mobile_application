@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:flutter/material.dart';
 
@@ -27,16 +25,17 @@ class SettingsCard extends StatefulWidget {
   @override
   _SettingsCardState createState() {
     return _SettingsCardState(
-      title: title,
-      subtitle1: subtitle1,
-      subtitle2: subtitle2,
-      subtitle3: subtitle3,
-      subAns1: subAns1,
-      subAns2: subAns2,
-      subAns3: subAns3,
-      configured: configured,
-      onTap:(){ onTap();}
-    );
+        title: title,
+        subtitle1: subtitle1,
+        subtitle2: subtitle2,
+        subtitle3: subtitle3,
+        subAns1: subAns1,
+        subAns2: subAns2,
+        subAns3: subAns3,
+        configured: configured,
+        onTap: () {
+          onTap();
+        });
   }
 }
 

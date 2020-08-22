@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:flutter/material.dart';
-import 'dart:io';
 
 ///GET Calls===================================================================
 class GET {
@@ -224,8 +223,7 @@ class PUT {
     } else {
       //String s = response.toString();
       //debugPrint('RAW: ${response.body.toString()}');
-      return UpdateStreamSettings(
-          code: 200, response: response.body);
+      return UpdateStreamSettings(code: 200, response: response.body);
     }
   }
 
@@ -234,11 +232,11 @@ class PUT {
       bool active, String rtmpServiceData) async {
     final response = await http
         .put('http://192.168.8.225:2020/v1/components/enc0/outputs/output3',
-        headers: <String, String>{
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-        body:
-        '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
+            headers: <String, String>{
+              'Content-Type': 'application/json;charset=UTF-8',
+            },
+            body:
+                '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
         .timeout(
       Duration(seconds: 5),
       onTimeout: () {
@@ -250,8 +248,7 @@ class PUT {
     } else {
       //String s = response.toString();
       debugPrint('RAW DEST PUT: ${response.body.toString()}');
-      return UpdateDestSettings(
-          code: 200, response: response.body);
+      return UpdateDestSettings(code: 200, response: response.body);
     }
   }
 }
@@ -537,6 +534,7 @@ class EncConfig {
     );
   }
 }
+
 ///Encoder Update Encoder Settings PUT
 class UpdateStreamSettings {
   final int code;
@@ -558,8 +556,13 @@ class DestSettings {
 
   DestSettings(
       {this.code,
-        // ignore: non_constant_identifier_names
-        this.name,this.active,this.type,this.RTMP_Status,this.service,this.RTMP_Service_Data});
+      // ignore: non_constant_identifier_names
+      this.name,
+      this.active,
+      this.type,
+      this.RTMP_Status,
+      this.service,
+      this.RTMP_Service_Data});
   factory DestSettings.fromJSON(Map<String, dynamic> json) {
     return DestSettings(
       name: json['name'],
@@ -578,4 +581,3 @@ class UpdateDestSettings {
   final String response;
   UpdateDestSettings({this.response, this.code});
 }
-

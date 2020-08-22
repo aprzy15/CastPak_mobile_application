@@ -7,9 +7,17 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 int homeBuildCounter = 0;
+// ignore: non_constant_identifier_names
 String SSID;
+enum dropDownList { changePwd, changeName, Help }
+dropDownList _menuSelection;
 
-class Homepage extends StatelessWidget {
+class Homepage extends StatefulWidget {
+  @override
+  _HomepageState createState() => _HomepageState();
+}
+
+class _HomepageState extends State<Homepage> {
   @override
   Widget build(BuildContext context) {
     homeBuildCounter = homeBuildCounter + 1;
@@ -52,10 +60,29 @@ class Homepage extends StatelessWidget {
                               color: Colors.white,
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(Icons.more_vert,
-                                color: Colors.white, size: 30.0),
-                          ),
+                          PopupMenuButton(
+                              onSelected: (dropDownList selection) {
+                                setState(() {
+                                  _menuSelection = selection;
+                                });
+                              },
+                              icon: Icon(Icons.more_vert,
+                                  color: Colors.white, size: 30.0),
+                              itemBuilder: (BuildContext context) =>
+                                  <PopupMenuEntry<dropDownList>>[
+                                    const PopupMenuItem<dropDownList>(
+                                      value: dropDownList.changePwd,
+                                      child: Text('Change Password'),
+                                    ),
+                                    const PopupMenuItem<dropDownList>(
+                                      value: dropDownList.changeName,
+                                      child: Text('Change Name'),
+                                    ),
+                                    const PopupMenuItem<dropDownList>(
+                                      value: dropDownList.Help,
+                                      child: Text('Help'),
+                                    )
+                                  ]),
                         ],
                       ),
                     ],
