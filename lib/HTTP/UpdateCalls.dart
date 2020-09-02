@@ -15,7 +15,7 @@ Map<String,String> videoResolutions = Map.fromIterables(encResolutions,actResolu
 
 
 
-const oneSec = const Duration(seconds: 10);
+const oneSec = const Duration(seconds: 3);
 bool end;
 
 String getVideoQuality(int bitrate){
@@ -54,17 +54,25 @@ class UpdateCalls {
 }
 
 Future<void> makeCalls(context) async {
-  GET()
+  String routerStatus;
+  debugPrint('TEST 1');
+  await GET()
       .repeaterInfo(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((RepeaterInfoCall httpCall) {
+    debugPrint('TEST 2');
+
     //var routerStatus = Provider.of<RouterStatus>(context, listen: false);
     //debugPrint('RepeaterInfo Call Code: ${httpCall.code.toString()}');
     debugPrint('-Repeater SSID: ${httpCall.ssid}');
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     repeaterStatus.updateSSID(ssid: httpCall.ssid);
+    routerStatus = repeaterStatus.status;
+    debugPrint('ROUTERSTATUS = $routerStatus');
   });
-  GET()
+  debugPrint('TEST 3');
+
+  await GET()
       .internetReachable(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((InternetReachable httpCall) {
@@ -77,6 +85,7 @@ Future<void> makeCalls(context) async {
     debugPrint('-Repeater Status: $status');
     repeaterStatus.updateStatus(status: status);
   });
+ debugPrint('ENCODER CALLS');
   GET().encSystemID().then((EncSystemID httpCall) {
     debugPrint('Encoder ID: ${httpCall.id}');
 

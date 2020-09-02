@@ -71,7 +71,9 @@ class GET {
     }).timeout(
       Duration(seconds: 4),
       onTimeout: () {
+        debugPrint('Test4');
         return null;
+
       },
     );
     if (response == null) {

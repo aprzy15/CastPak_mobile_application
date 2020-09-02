@@ -33,12 +33,15 @@ class Token extends ChangeNotifier {
 ///Returns the proper sub screen for the network settings page
 class NetworkSubScreen extends ChangeNotifier {
   Widget _widgetName;
-  void update(Widget widgetName) {
+  int _index;
+  void update(Widget widgetName, int index) {
     _widgetName = widgetName;
+    _index = index;
     notifyListeners();
   }
 
   Widget get widgetName => _widgetName;
+  int get index => _index;
 }
 
 ///Returns Network repeater status

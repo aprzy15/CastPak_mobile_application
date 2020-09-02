@@ -12,11 +12,22 @@ class NetworkSettingsScreen extends StatefulWidget {
 
 class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
   List<bool> isSelected = [true, false];
-  int selected = 0;
+  int selected = 0; //Wifi = 0, cellular =1
 
   @override
   Widget build(BuildContext context) {
     var subScreen = Provider.of<NetworkSubScreen>(context);
+    selected = subScreen.index??0;
+    debugPrint('SELECTED: $selected');
+    for (int buttonIndex = 0;
+    buttonIndex < isSelected.length;
+    buttonIndex++) {
+      if (buttonIndex == selected) {
+        isSelected[buttonIndex] = true;
+      } else {
+        isSelected[buttonIndex] = false;
+      }
+    }
     //subScreen.update(WifiSubPage());
     return Scaffold(
       backgroundColor: Theme.of(context).primaryColor,
@@ -125,9 +136,9 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                       selected = index;
                       debugPrint(selected.toString());
                       if (index == 0) {
-                        subScreen.update(WifiSubPage());
+                        subScreen.update(WifiSubPage(),0);
                       } else {
-                        subScreen.update(CellularSubPage());
+                        subScreen.update(CellularSubPage(),1);
                       }
                       setState(
                         () {

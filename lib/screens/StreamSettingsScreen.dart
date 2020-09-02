@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 
 
@@ -234,8 +235,9 @@ class _StreamSettingsScreenState extends State<StreamSettingsScreen> {
                             debugPrint('CODE: ${httpCall.code.toString()}');
                             debugPrint('RESPONSE: ${httpCall.response.toString()}');
                           });
+                          await UpdateCalls(context: context).once();
                           Navigator.of(context).pop();
-                        },
+                          },
                         child: Text(
                           "Apply",
                           style: TextStyle(
