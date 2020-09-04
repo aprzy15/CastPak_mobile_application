@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:flutter/material.dart';
-import 'dart:io';
 
 ///GET Calls===================================================================
 class GET {
@@ -14,7 +13,7 @@ class GET {
   ///Hello - returns configured and connected status
   Future<Hello> hello() async {
     final response =
-        await http.get('http://192.168.8.1/api/router/hello').timeout(
+        await http.get('http://192.168.8.1/cgi-bin/api/router/hello').timeout(
       Duration(seconds: 3),
       onTimeout: () {
         return null;
@@ -37,10 +36,11 @@ class GET {
 
   ///WifiScan - scan for available Wi-Fi networks
   Future<Wifis> wifis({token}) async {
-    final response = await http
-        .get('http://192.168.8.1/api/repeater/scan', headers: <String, String>{
-      'Authorization': token,
-    }).timeout(
+    final response = await http.get(
+        'http://192.168.8.1/cgi-bin/api/repeater/scan',
+        headers: <String, String>{
+          'Authorization': token,
+        }).timeout(
       Duration(seconds: 20),
       onTimeout: () {
         debugPrint('WARNING: Wifi scan timed out');
@@ -65,15 +65,15 @@ class GET {
 
   ///Get Repeater Info
   Future<RepeaterInfoCall> repeaterInfo({token}) async {
-    final response = await http
-        .get('http://192.168.8.1/api/repeater/info', headers: <String, String>{
-      'Authorization': token,
-    }).timeout(
+    final response = await http.get(
+        'http://192.168.8.1/cgi-bin/api/repeater/info',
+        headers: <String, String>{
+          'Authorization': token,
+        }).timeout(
       Duration(seconds: 4),
       onTimeout: () {
         debugPrint('Test4');
         return null;
-
       },
     );
     if (response == null) {
@@ -93,7 +93,8 @@ class GET {
 
   ///Internet Reachable?
   Future<InternetReachable> internetReachable({token}) async {
-    final response = await http.get('http://192.168.8.1/api/internet/reachable',
+    final response = await http.get(
+        'http://192.168.8.1/cgi-bin/api/internet/reachable',
         headers: <String, String>{
           'Authorization': token,
         }).timeout(
@@ -116,8 +117,6 @@ class GET {
       }
     }
   }
-
-  //TODO: api/modem/info GET call
 
   ///----------------------------------------------///
   ///              Calls to Encoder                ///
@@ -208,13 +207,22 @@ class PUT {
   ///updateStreamSettings
   Future<UpdateStreamSettings> updateStreamSettings(
       String audioSource, String resolution, int bitrate) async {
+    //var test = StreamConfig(bitrate: bitrate,resolution: resolution,audioSource: audioSource).toJson();
+    //debugPrint('JSON ENCODE TEST: $test');
+
     final response = await http
-        .put('http://192.168.8.225:2020/v1/components/enc0/configuration',
-            headers: <String, String>{
-              'Content-Type': 'application/json; charset=utf-8',
-            },
-            body:
-                '{"video_bitrate": {"value": $bitrate},"bitrate_mode": {"value": "constant"},"video_input": {"value": $audioSource},"audio_codec": {"value": "mpeg4_aac"},"audio_sample": {"value": "SAMPLE_48_khz"},"audio_bitrate_aac": {"value": 128},"latency_mode":{"value": "NORMAL"},"keyframe_interval": {"interval": 1000,"unit":"MILLISECONDS"},"scaling_resolution": {"value": $resolution},"limit_to_30_fps": {"value": true},"h264_level": {"value": "LVL3P1"},"h264_profile": {"value": "PROFILE_BASELINE"},"video_codec": {"value": "H264"},"h265_profile": {"value": "PROFILE_MAIN"}}')
+        .put(
+      'http://192.168.8.225:2020/v1/components/enc0/configuration',
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+      body: StreamConfig(
+              bitrate: bitrate,
+              resolution: resolution,
+              audioSource: audioSource)
+          .toJson()
+          .toString(),
+    )
         .timeout(
       Duration(seconds: 5),
       onTimeout: () {
@@ -226,8 +234,7 @@ class PUT {
     } else {
       //String s = response.toString();
       //debugPrint('RAW: ${response.body.toString()}');
-      return UpdateStreamSettings(
-          code: 200, response: response.body);
+      return UpdateStreamSettings(code: 200, response: response.body);
     }
   }
 
@@ -236,11 +243,11 @@ class PUT {
       bool active, String rtmpServiceData) async {
     final response = await http
         .put('http://192.168.8.225:2020/v1/components/enc0/outputs/output3',
-        headers: <String, String>{
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-        body:
-        '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
+            headers: <String, String>{
+              'Content-Type': 'application/json;charset=UTF-8',
+            },
+            body:
+                '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
         .timeout(
       Duration(seconds: 5),
       onTimeout: () {
@@ -252,8 +259,7 @@ class PUT {
     } else {
       //String s = response.toString();
       debugPrint('RAW DEST PUT: ${response.body.toString()}');
-      return UpdateDestSettings(
-          code: 200, response: response.body);
+      return UpdateDestSettings(code: 200, response: response.body);
     }
   }
 }
@@ -262,7 +268,8 @@ class PUT {
 class POST {
   ///InitPWD - Initializes the router password
   Future<InitPWD> initPWD(newPwd) async {
-    final response = await http.post('http://192.168.8.1/api/router/initpwd',
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/router/initpwd',
         headers: <String, String>{
           'Content-Type': 'application/x-www-form-urlencoded',
         },
@@ -291,12 +298,14 @@ class POST {
 
   ///LoginPWD - Login to router using previously set password
   Future<LoginPWD> loginPWD(password) async {
-    final response = await http
-        .post('http://192.168.8.1/api/router/login', headers: <String, String>{
-      'Content-Type': 'application/x-www-form-urlencoded',
-    }, body: {
-      "pwd": password
-    }).timeout(
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/router/login',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: {
+          "pwd": password
+        }).timeout(
       Duration(seconds: 3),
       onTimeout: () {
         return null;
@@ -317,21 +326,24 @@ class POST {
     }
   }
 
+  ///Join Wifi Network
   Future<WifiJoinCall> wifiJoin(
       {Network network, String password, String token}) async {
-    final response = await http
-        .post('http://192.168.8.1/api/repeater/join', headers: <String, String>{
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'Authorization': token,
-    }, body: {
-      "ssid": network.ssid,
-      "mac": network.mac,
-      "channel": network.channel.toString(),
-      "key": password,
-      "device": network.device,
-      "encrypt": network.encrypt,
-      "save2uci": true.toString(),
-    }).timeout(
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/repeater/join',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          "ssid": network.ssid,
+          "mac": network.mac,
+          "channel": network.channel.toString(),
+          "key": password,
+          "device": network.device,
+          "encrypt": network.encrypt,
+          "save2uci": true.toString(),
+        }).timeout(
       Duration(seconds: 5),
       onTimeout: () {
         return null;
@@ -344,6 +356,63 @@ class POST {
         // If the server did return a 200 OK response,
         // then parse the JSON.
         return WifiJoinCall.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+  ///Modem Info Call
+  Future<ModemInfo> modemInfo({String token}) async {
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/modem/info',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return ModemInfo(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return ModemInfo.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+//TODO: MODEM Auto Configuration
+  /// Modem Auto Configure
+  Future<ModemInfo> modemAuto({String token}) async {
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/modem/auto',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return ModemInfo(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return ModemInfo.fromJSON(json.decode(response.body));
       } else {
         // If the server did not return a 200 OK response,
         // then throw an exception.
@@ -477,7 +546,41 @@ class InternetReachable {
   }
 }
 
-//TODO: api/modem/info class
+class ModemInfo {
+  final int code;
+  final List<Modem> modems;
+  // ignore: non_constant_identifier_names
+
+  // ignore: non_constant_identifier_names
+  ModemInfo({this.code, this.modems});
+  factory ModemInfo.fromJSON(Map<String, dynamic> json) {
+    var list = json['modems'] as List;
+    List<Modem> modemList = list.map((i) => Modem.fromJSON(i)).toList();
+    return ModemInfo(
+      code: json['code'],
+      modems: modemList,
+    );
+  }
+}
+
+class Modem {
+  // ignore: non_constant_identifier_names
+  final String IMEI;
+  final String carrier;
+  final int signal;
+  // ignore: non_constant_identifier_names
+  final int SIM_status;
+  // ignore: non_constant_identifier_names
+  Modem({this.IMEI, this.carrier, this.signal, this.SIM_status});
+  factory Modem.fromJSON(Map<String, dynamic> json) {
+    return Modem(
+      IMEI: json['IMEI'],
+      carrier: json['carrier'],
+      signal: json['signal'],
+      SIM_status: json['SIM_status'],
+    );
+  }
+}
 
 ///----------------------------------------------///
 ///              Calls to Encoder                ///
@@ -539,11 +642,47 @@ class EncConfig {
     );
   }
 }
+
 ///Encoder Update Encoder Settings PUT
 class UpdateStreamSettings {
   final int code;
   final String response;
   UpdateStreamSettings({this.response, this.code});
+}
+
+class StreamConfig {
+  final String audioSource;
+  final String resolution;
+  final int bitrate;
+
+  StreamConfig({this.bitrate, this.resolution, this.audioSource});
+
+  Map<String, dynamic> toJson() => {
+        '"video_bitrate"': valToJSON(bitrate),
+        '"bitrate_mode"': valToJSON('"constant"'),
+        '"video_input"': valToJSON('"' + audioSource + '"'),
+        '"audio_codec"': valToJSON('"mpeg4_aac"'),
+        '"audio_sample"': valToJSON('"SAMPLE_48_khz"'),
+        '"audio_bitrate_aac"': valToJSON(128),
+        '"latency_mode"': valToJSON('"NORMAL"'),
+        '"keyframe_interval"': val2ToJSON(1000, '"MILLISECONDS"'),
+        '"scaling_resolution"': valToJSON('"' + resolution + '"'),
+        '"limit_to_30_fps"': valToJSON(true),
+        '"h264_level"': valToJSON('"LVL3P1"'),
+        '"h264_profile"': valToJSON('"PROFILE_BASELINE"'),
+        '"video_codec"': valToJSON('"H264"'),
+        '"h265_profile"': valToJSON('"PROFILE_MAIN"'),
+      };
+}
+
+valToJSON(val) {
+  Map<String, dynamic> map1 = {'"value"': val};
+  return map1;
+}
+
+val2ToJSON(interval, unit) {
+  Map<String, dynamic> map1 = {'"interval"': interval, '"unit"': unit};
+  return map1;
 }
 
 ///GET Stream Destination Settings
@@ -560,8 +699,13 @@ class DestSettings {
 
   DestSettings(
       {this.code,
-        // ignore: non_constant_identifier_names
-        this.name,this.active,this.type,this.RTMP_Status,this.service,this.RTMP_Service_Data});
+      // ignore: non_constant_identifier_names
+      this.name,
+      this.active,
+      this.type,
+      this.RTMP_Status,
+      this.service,
+      this.RTMP_Service_Data});
   factory DestSettings.fromJSON(Map<String, dynamic> json) {
     return DestSettings(
       name: json['name'],
@@ -580,4 +724,3 @@ class UpdateDestSettings {
   final String response;
   UpdateDestSettings({this.response, this.code});
 }
-

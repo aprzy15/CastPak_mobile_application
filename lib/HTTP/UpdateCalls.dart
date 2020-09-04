@@ -3,27 +3,23 @@ import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'package:castpak_application/Design_Elements/constants.dart';
 
 List<String> encResolutions = ['RES_PASSTHROUGH','RES_640X360','RES_720X480','RES_1280X720','RES_1920X1080'];
 List<String> actResolutions = ['Camera','360','480p','720p','1080p'];
 
 Map<String,String> videoResolutions = Map.fromIterables(encResolutions,actResolutions);
-
-
+String qualityPercent;
+double qualityPercentDouble;
 
 const oneSec = const Duration(seconds: 3);
 bool end;
 
 String getVideoQuality(int bitrate){
-  String qualityPercent;
   return qualityPercent = (((bitrate.toDouble()-250)/(kMaxBitrate-250))*100).round().toString()+'%';
 }
 double getVideoQualityDouble(int bitrate){
-  double qualityPercentDouble;
   return qualityPercentDouble = (((bitrate.toDouble()-250)/(kMaxBitrate.toDouble()-250))*100);
 }
 
@@ -35,7 +31,7 @@ class UpdateCalls {
     debugPrint('STARTING PERIODIC UPDATE CALLS');
     end = false;
     new Timer.periodic(oneSec, (Timer t) async {
-      debugPrint('PERIODIC CALL-----------------------------------');
+      debugPrint('PERIODIC CALL--------------------------------------------------');
       await makeCalls(context);
       if (end == true) {
         t.cancel();
@@ -55,12 +51,14 @@ class UpdateCalls {
 
 Future<void> makeCalls(context) async {
   String routerStatus;
-  debugPrint('TEST 1');
+  //debugPrint('Token String: ${Provider.of<Token>(context, listen: false).tokenString}');
+  debugPrint('');
+  debugPrint('ROUTER CALLS');
   await GET()
       .repeaterInfo(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((RepeaterInfoCall httpCall) {
-    debugPrint('TEST 2');
+
 
     //var routerStatus = Provider.of<RouterStatus>(context, listen: false);
     //debugPrint('RepeaterInfo Call Code: ${httpCall.code.toString()}');
@@ -70,8 +68,6 @@ Future<void> makeCalls(context) async {
     routerStatus = repeaterStatus.status;
     debugPrint('ROUTERSTATUS = $routerStatus');
   });
-  debugPrint('TEST 3');
-
   await GET()
       .internetReachable(
           token: Provider.of<Token>(context, listen: false).tokenString)
@@ -85,6 +81,24 @@ Future<void> makeCalls(context) async {
     debugPrint('-Repeater Status: $status');
     repeaterStatus.updateStatus(status: status);
   });
+  debugPrint('');
+  debugPrint('MODEM CALLS');
+  await POST().modemInfo(token: Provider.of<Token>(context, listen: false).tokenString).then((ModemInfo httpCall){
+    int code = httpCall.code;
+    String IMEI = httpCall.modems[0].IMEI;
+    int SIM_status = httpCall.modems[0].SIM_status;
+    String carrier = httpCall.modems[0].carrier;
+    int signal = httpCall.modems[0].signal;
+    debugPrint('----MODEM CODE: ${code.toString()}');
+    debugPrint('----MODEM IMEI: $IMEI');
+    debugPrint('----MODEM SIM STATUS: ${SIM_status.toString()}');
+    debugPrint('----MODEM CARRIER: $carrier');
+    debugPrint('----MODEM SIGNAL: ${signal.toString()}');
+    var modemStatus = Provider.of<ModemStatus>(context, listen: false);
+    modemStatus.updateModemStatus(IMEI: IMEI,SIM_status: SIM_status,carrier: carrier,signal: signal);
+  });
+
+  debugPrint('');
  debugPrint('ENCODER CALLS');
   GET().encSystemID().then((EncSystemID httpCall) {
     debugPrint('Encoder ID: ${httpCall.id}');

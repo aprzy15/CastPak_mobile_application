@@ -86,7 +86,7 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
                 children: <Widget>[
                   ToggleButtons(
                     //splashColor: Colors.grey.withAlpha(kSplashAlpha),
-                    selectedColor: Theme.of(context).textTheme.body1.color,
+                    selectedColor: Theme.of(context).textTheme.bodyText2.color,
                     fillColor: Theme.of(context).primaryColorLight,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(20.0),

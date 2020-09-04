@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
-import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 int buildCounter = 0;
 
@@ -42,7 +41,7 @@ class _InitScreenState extends State<InitScreen> {
 
 void initCalls(context, buildCounter) {
   if (buildCounter == 1) {
-    UpdateCalls(context: context).once();
+    //UpdateCalls(context: context).once();
     final _initContext = context;
     //debugPrint('FETCHING HELLO');
     GET().hello().then((Hello httpCall) {

@@ -4,7 +4,6 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/Widgets/WifiSubpage.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 
 class Login extends StatefulWidget {

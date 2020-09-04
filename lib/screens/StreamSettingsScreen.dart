@@ -13,7 +13,7 @@ class StreamSettingsScreen extends StatefulWidget {
 }
 
 //TODO: Unable to apply settings not connected dialog
-
+//TODO: Loading screen after hitting apply
 class _StreamSettingsScreenState extends State<StreamSettingsScreen> {
   String _audioVal = 'hdmi';
   String _videoVal = 'RES_1920X1080';

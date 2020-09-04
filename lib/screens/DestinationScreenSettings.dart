@@ -7,13 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 String _dropDownSelection = 'RTMP';
 String _streamKey;
 String _streamURL;
+// ignore: unused_element
 bool _loading = false;
 bool _switchVal = true;
 bool _readOnly = false;
 String _currentDropDown = 'NEW';
 List<String> _presetUrlKey;
-String _presetStreamURL;
-String _presetStreamKey;
+//String _presetStreamURL;
+//String _presetStreamKey;
 String _presetName;
 Set<String> presetKeys;
 List<DropdownMenuItem> presetList = [
@@ -457,7 +458,7 @@ class GetPresetSave extends StatelessWidget {
             onPressed: () async {
               debugPrint('SAVING PRESET======================');
               SharedPreferences prefs = await SharedPreferences.getInstance();
-              debugPrint('STREAMURL: ${urlKey}');
+              debugPrint('STREAMURL: $urlKey');
               if (presetKeys.contains(_presetName) == true) {
                 _showMyDialog(
                     context: context,
@@ -511,7 +512,7 @@ class GetPresetDelete extends StatelessWidget {
           debugPrint(
               'REMOVING PRESET=======================================================================================================');
           SharedPreferences prefs = await SharedPreferences.getInstance();
-          debugPrint('DELETING: ${_currentDropDown}');
+          debugPrint('DELETING: $_currentDropDown');
           prefs.remove(_currentDropDown);
           presetList.forEach((element) {
             debugPrint('ELEMENT : ${element.value}');
@@ -668,7 +669,7 @@ class DeletePreset extends StatelessWidget {
         debugPrint(
             'REMOVING PRESET=======================================================================================================');
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        debugPrint('DELETING: ${_currentDropDown}');
+        debugPrint('DELETING: $_currentDropDown');
         prefs.remove(_currentDropDown);
         presetList.forEach((element) {
           debugPrint('ELEMENT : ${element.value}');
@@ -778,7 +779,7 @@ class PresetName extends StatelessWidget {
           onPressed: () async {
             debugPrint('SAVING PRESET======================');
             SharedPreferences prefs = await SharedPreferences.getInstance();
-            debugPrint('STREAMURL: ${urlKey}');
+            debugPrint('STREAMURL: $urlKey');
             if (presetKeys.contains(_presetName) == true) {
               _showMyDialog(
                   context: context,

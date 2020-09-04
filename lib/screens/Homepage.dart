@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 
 int homeBuildCounter = 0;
+// ignore: non_constant_identifier_names
 String SSID;
 
 class Homepage extends StatelessWidget {
@@ -18,9 +19,12 @@ class Homepage extends StatelessWidget {
         'PROVIDER OF: ${Provider.of<RepeaterStatus>(context, listen: false).ssid}');
     SSID = Provider.of<RepeaterStatus>(context, listen: false).ssid;
     debugPrint('SSID: $SSID');
-    UpdateCalls(context: context).once();
-    if (homeBuildCounter == 1) {
-      UpdateCalls(context: context).start();
+    String token = Provider.of<Token>(context, listen: false).tokenString;
+    if(token != null) {
+      UpdateCalls(context: context).once();
+      if (homeBuildCounter == 1) {
+        UpdateCalls(context: context).start();
+      }
     }
     //Periodic Update calls
     debugPrint('On Home Page');
@@ -52,9 +56,33 @@ class Homepage extends StatelessWidget {
                               color: Colors.white,
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(Icons.more_vert,
-                                color: Colors.white, size: 30.0),
+                          PopupMenuButton(
+                            icon: Icon(
+                              Icons.more_vert,
+                              color: Colors.white,
+                              size: 30.0,
+                            ),
+                            itemBuilder: (context)=>[
+                              PopupMenuItem(
+                                value: 1,
+                                child:Text('Change Wifi Password'),
+                              ),
+                              PopupMenuItem(
+                                value: 2,
+                                child:Text('Change Admin Password'),
+                              ),
+                              PopupMenuItem(
+                                value: 3,
+                                child:Text('Change Network Name'),
+                              ),
+                              PopupMenuItem(
+                                value: 4,
+                                child:Text('Help'),
+                              ),
+                            ],
+                            onSelected: (selected){
+                              debugPrint('Selected: $selected');
+                            },
                           ),
                         ],
                       ),

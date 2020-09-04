@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
-import 'package:castpak_application/HTTP/HTTPClasses.dart';
 
 Future<void> getRouterInfo({context}) async {
   GET()

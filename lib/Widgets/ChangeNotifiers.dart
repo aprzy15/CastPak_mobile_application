@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
-import 'package:castpak_application/HTTP/NetworkCalls.dart';
 
 ///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
@@ -61,6 +60,32 @@ class RepeaterStatus extends ChangeNotifier {
 
   String get status => _status;
   String get ssid => _ssid;
+}
+
+class ModemStatus extends ChangeNotifier {
+  // ignore: non_constant_identifier_names
+  int _SIM_status;
+  // ignore: non_constant_identifier_names
+  String _IMEI;
+  int _signal;
+  String _carrier;
+
+  // ignore: non_constant_identifier_names
+  void updateModemStatus({int SIM_status, String IMEI, int signal, String carrier}) {
+    //debugPrint('UPDATING SSID with: $ssid');
+    _SIM_status = SIM_status;
+    _IMEI = IMEI;
+    _signal = signal;
+    _carrier = carrier;
+    notifyListeners();
+  }
+
+  // ignore: non_constant_identifier_names
+  int get SIM_status => _SIM_status;
+  // ignore: non_constant_identifier_names
+  String get IMEI => _IMEI;
+  int get signal => _signal;
+  String get carrier => _carrier;
 }
 
 ///----------------------------------------------///
