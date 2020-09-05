@@ -3,428 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:flutter/material.dart';
+import 'package:castpak_application/Design_Elements/constants.dart';
 
-///GET Calls===================================================================
-class GET {
-  ///----------------------------------------------///
-  ///               Calls to Router                ///
-  ///----------------------------------------------///
-
-  ///Hello - returns configured and connected status
-  Future<Hello> hello() async {
-    final response =
-        await http.get('http://192.168.8.1/cgi-bin/api/router/hello').timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return Hello(code: 300, connected: false, configured: false);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return Hello.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to talk to router');
-      }
-    }
-  }
-
-  ///WifiScan - scan for available Wi-Fi networks
-  Future<Wifis> wifis({token}) async {
-    final response = await http.get(
-        'http://192.168.8.1/cgi-bin/api/repeater/scan',
-        headers: <String, String>{
-          'Authorization': token,
-        }).timeout(
-      Duration(seconds: 20),
-      onTimeout: () {
-        debugPrint('WARNING: Wifi scan timed out');
-        return null;
-      },
-    );
-    if (response == null) {
-      return Wifis(code: 300, wifis: null);
-    } else {
-      debugPrint(json.decode(response.body).toString());
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return Wifis.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to scan for available networks');
-      }
-    }
-  }
-
-  ///Get Repeater Info
-  Future<RepeaterInfoCall> repeaterInfo({token}) async {
-    final response = await http.get(
-        'http://192.168.8.1/cgi-bin/api/repeater/info',
-        headers: <String, String>{
-          'Authorization': token,
-        }).timeout(
-      Duration(seconds: 4),
-      onTimeout: () {
-        debugPrint('Test4');
-        return null;
-      },
-    );
-    if (response == null) {
-      return RepeaterInfoCall(code: 300);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return RepeaterInfoCall.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to scan for available networks');
-      }
-    }
-  }
-
-  ///Internet Reachable?
-  Future<InternetReachable> internetReachable({token}) async {
-    final response = await http.get(
-        'http://192.168.8.1/cgi-bin/api/internet/reachable',
-        headers: <String, String>{
-          'Authorization': token,
-        }).timeout(
-      Duration(seconds: 4),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return InternetReachable(code: 300);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return InternetReachable.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to determine internet reachability');
-      }
-    }
-  }
-
-  ///----------------------------------------------///
-  ///              Calls to Encoder                ///
-  ///----------------------------------------------///
-
-  ///Get Encoder components
-  Future<EncComponents> encSystemSettings() async {
-    final response =
-        await http.get('http://192.168.8.225:2020/v1/components').timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return EncComponents(code: 300);
-    } else {
-      // If the server did return a 200 OK response,
-      // then parse the JSON.
-      //debugPrint('test ${json.decode(response.body)}');
-      return EncComponents.fromJSON(json.decode(response.body));
-    }
-  }
-
-  ///Get Encoder Identification
-  Future<EncSystemID> encSystemID() async {
-    final response =
-        await http.get('http://192.168.8.225:2020/v1/system').timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return EncSystemID(code: 300);
-    } else {
-      // If the server did return a 200 OK response,
-      // then parse the JSON.
-      //debugPrint('test ${json.decode(response.body)}');
-      return EncSystemID.fromJSON(json.decode(response.body));
-    }
-  }
-
-  ///Get Encoder Configuration
-  Future<EncConfig> encConfig() async {
-    final response = await http
-        .get('http://192.168.8.225:2020/v1/components/enc0/configuration')
-        .timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return EncConfig(code: 300);
-    } else {
-      // If the server did return a 200 OK response,
-      // then parse the JSON.
-      //debugPrint('TEST: ${json.decode(response.body)}');
-      return EncConfig.fromJSON(json.decode(response.body));
-    }
-  }
-
-  ///Get Destination Settings
-  Future<DestSettings> destSettings() async {
-    final response = await http
-        .get('http://192.168.8.225:2020/v1/components/enc0/outputs/output3')
-        .timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return DestSettings(code: 300);
-    } else {
-      //debugPrint('===================DESTINATION CALL RAW: ${json.decode(response.body)}');
-      // If the server did return a 200 OK response,
-      // then parse the JSON.
-      //debugPrint('TEST: ${json.decode(response.body)}');
-      return DestSettings.fromJSON(json.decode(response.body));
-    }
-  }
-}
-
-///PUT Calls=================================================================================
-class PUT {
-  ///updateStreamSettings
-  Future<UpdateStreamSettings> updateStreamSettings(
-      String audioSource, String resolution, int bitrate) async {
-    //var test = StreamConfig(bitrate: bitrate,resolution: resolution,audioSource: audioSource).toJson();
-    //debugPrint('JSON ENCODE TEST: $test');
-
-    final response = await http
-        .put(
-      'http://192.168.8.225:2020/v1/components/enc0/configuration',
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=utf-8',
-      },
-      body: StreamConfig(
-              bitrate: bitrate,
-              resolution: resolution,
-              audioSource: audioSource)
-          .toJson()
-          .toString(),
-    )
-        .timeout(
-      Duration(seconds: 5),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return UpdateStreamSettings(code: 300, response: null);
-    } else {
-      //String s = response.toString();
-      //debugPrint('RAW: ${response.body.toString()}');
-      return UpdateStreamSettings(code: 200, response: response.body);
-    }
-  }
-
-  ///updateDestSettings
-  Future<UpdateDestSettings> updateDestSettings(
-      bool active, String rtmpServiceData) async {
-    final response = await http
-        .put('http://192.168.8.225:2020/v1/components/enc0/outputs/output3',
-            headers: <String, String>{
-              'Content-Type': 'application/json;charset=UTF-8',
-            },
-            body:
-                '{"name":"output3","active":true,"identifier":{"type":"rtmp","rtmp_status":["STREAM_OFF","AUTH_OFF"],"rtmp_service":{"value":"generic","possible_values":["generic","wowza","wowza_cloud","ustream","youtube","dacast","mediafusion","restream"]},"rtmp_service_data":"{\\"url\\":\\"rtmp://a.rtmp.youtube.com/live2/faq8-wpd6-e4fu-tfs9-5t37\\"}"}}')
-        .timeout(
-      Duration(seconds: 5),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return UpdateDestSettings(code: 300, response: null);
-    } else {
-      //String s = response.toString();
-      debugPrint('RAW DEST PUT: ${response.body.toString()}');
-      return UpdateDestSettings(code: 200, response: response.body);
-    }
-  }
-}
-
-///POST Calls=================================================================================
-class POST {
-  ///InitPWD - Initializes the router password
-  Future<InitPWD> initPWD(newPwd) async {
-    final response = await http.post(
-        'http://192.168.8.1/cgi-bin/api/router/initpwd',
-        headers: <String, String>{
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: {
-          "newpwd": newPwd
-        }).timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return InitPWD(code: 300, tokenString: null);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return InitPWD.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to initialize password');
-      }
-    }
-  }
-
-  ///LoginPWD - Login to router using previously set password
-  Future<LoginPWD> loginPWD(password) async {
-    final response = await http.post(
-        'http://192.168.8.1/cgi-bin/api/router/login',
-        headers: <String, String>{
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: {
-          "pwd": password
-        }).timeout(
-      Duration(seconds: 3),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return LoginPWD(code: 300, tokenString: null);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return LoginPWD.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to login to router');
-      }
-    }
-  }
-
-  ///Join Wifi Network
-  Future<WifiJoinCall> wifiJoin(
-      {Network network, String password, String token}) async {
-    final response = await http.post(
-        'http://192.168.8.1/cgi-bin/api/repeater/join',
-        headers: <String, String>{
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': token,
-        },
-        body: {
-          "ssid": network.ssid,
-          "mac": network.mac,
-          "channel": network.channel.toString(),
-          "key": password,
-          "device": network.device,
-          "encrypt": network.encrypt,
-          "save2uci": true.toString(),
-        }).timeout(
-      Duration(seconds: 5),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return WifiJoinCall(code: 300);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return WifiJoinCall.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to login to router');
-      }
-    }
-  }
-
-  ///Modem Info Call
-  Future<ModemInfo> modemInfo({String token}) async {
-    final response = await http.post(
-        'http://192.168.8.1/cgi-bin/api/modem/info',
-        headers: <String, String>{
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': token,
-        }).timeout(
-      Duration(seconds: 5),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return ModemInfo(code: 300);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return ModemInfo.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to login to router');
-      }
-    }
-  }
-
-//TODO: MODEM Auto Configuration
-  /// Modem Auto Configure
-  Future<ModemInfo> modemAuto({String token}) async {
-    final response = await http.post(
-        'http://192.168.8.1/cgi-bin/api/modem/auto',
-        headers: <String, String>{
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': token,
-        }).timeout(
-      Duration(seconds: 5),
-      onTimeout: () {
-        return null;
-      },
-    );
-    if (response == null) {
-      return ModemInfo(code: 300);
-    } else {
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        return ModemInfo.fromJSON(json.decode(response.body));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        throw Exception('Failed to login to router');
-      }
-    }
-  }
-}
-
-///============================================================================
-///Data Classes
-///============================================================================
 
 ///Hello - Stores configured and connected status
 class Hello {
@@ -437,6 +17,17 @@ class Hello {
       code: json['code'],
       connected: json['connected'],
       configured: json['configured'],
+    );
+  }
+}
+
+///RepeaterEnable - Stores configured and connected status
+class RepeaterEnable {
+  final int code;
+  RepeaterEnable({this.code});
+  factory RepeaterEnable.fromJSON(Map<String, dynamic> json) {
+    return RepeaterEnable(
+      code: json['code'],
     );
   }
 }
@@ -568,19 +159,35 @@ class Modem {
   final String IMEI;
   final String carrier;
   final int signal;
+  final String up;
   // ignore: non_constant_identifier_names
   final int SIM_status;
   // ignore: non_constant_identifier_names
-  Modem({this.IMEI, this.carrier, this.signal, this.SIM_status});
+  Modem({this.IMEI, this.carrier, this.signal, this.SIM_status, this.up});
   factory Modem.fromJSON(Map<String, dynamic> json) {
     return Modem(
       IMEI: json['IMEI'],
       carrier: json['carrier'],
       signal: json['signal'],
       SIM_status: json['SIM_status'],
+      up: json['up']
     );
   }
 }
+
+class AutoModem {
+  // ignore: non_constant_identifier_names
+  final int code;
+  AutoModem({this.code});
+  factory AutoModem.fromJSON(Map<String, dynamic> json) {
+    return AutoModem(
+      code: json['code'],
+    );
+  }
+}
+
+
+
 
 ///----------------------------------------------///
 ///              Calls to Encoder                ///

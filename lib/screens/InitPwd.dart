@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:castpak_application/HTTP/GET_HTTP.dart';
+import 'package:castpak_application/HTTP/PUT_HTTP.dart';
+import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 class InitPwd extends StatefulWidget {
   @override

@@ -27,6 +27,8 @@ class CastPakApp extends StatelessWidget {
             create: (context) => EncoderStatus()),
         ChangeNotifierProvider<ModemStatus>(
             create: (context) => ModemStatus()),
+        ChangeNotifierProvider<NetworkCard>(
+            create: (context) => NetworkCard()),
       ],
       child: MaterialApp(
         title: 'Flutter Demo',

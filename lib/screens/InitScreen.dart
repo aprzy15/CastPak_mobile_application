@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:provider/provider.dart';
+import 'package:castpak_application/HTTP/GET_HTTP.dart';
+import 'package:castpak_application/HTTP/PUT_HTTP.dart';
+import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 int buildCounter = 0;
 

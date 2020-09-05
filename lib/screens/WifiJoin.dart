@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
+import 'package:castpak_application/HTTP/GET_HTTP.dart';
+import 'package:castpak_application/HTTP/PUT_HTTP.dart';
+import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 double colSpace = 20.0;
 String password = '';
@@ -19,6 +22,7 @@ class WifiJoin extends StatefulWidget {
   @override
   _WifiJoinState createState() => _WifiJoinState();
 }
+
 
 class _WifiJoinState extends State<WifiJoin> {
   @override
@@ -112,7 +116,7 @@ class _WifiJoinState extends State<WifiJoin> {
                 var repeaterStatus =
                     Provider.of<RepeaterStatus>(context, listen: false);
                 repeaterStatus.updateSSID(ssid: widget.network.ssid);
-                repeaterStatus.updateStatus(status: 'Connected');
+                repeaterStatus.updateReachable(reachable: 'Connected');
                 Navigator.pushReplacementNamed(context, '/home');
                 debugPrint('Successfully connected');
               }

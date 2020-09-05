@@ -20,7 +20,7 @@ class Homepage extends StatelessWidget {
     SSID = Provider.of<RepeaterStatus>(context, listen: false).ssid;
     debugPrint('SSID: $SSID');
     String token = Provider.of<Token>(context, listen: false).tokenString;
-    if(token != null) {
+    if (token != null) {
       UpdateCalls(context: context).once();
       if (homeBuildCounter == 1) {
         UpdateCalls(context: context).start();
@@ -62,25 +62,25 @@ class Homepage extends StatelessWidget {
                               color: Colors.white,
                               size: 30.0,
                             ),
-                            itemBuilder: (context)=>[
+                            itemBuilder: (context) => [
                               PopupMenuItem(
                                 value: 1,
-                                child:Text('Change Wifi Password'),
+                                child: Text('Change Wifi Password'),
                               ),
                               PopupMenuItem(
                                 value: 2,
-                                child:Text('Change Admin Password'),
+                                child: Text('Change Admin Password'),
                               ),
                               PopupMenuItem(
                                 value: 3,
-                                child:Text('Change Network Name'),
+                                child: Text('Change Network Name'),
                               ),
                               PopupMenuItem(
                                 value: 4,
-                                child:Text('Help'),
+                                child: Text('Help'),
                               ),
                             ],
-                            onSelected: (selected){
+                            onSelected: (selected) {
                               debugPrint('Selected: $selected');
                             },
                           ),
@@ -128,23 +128,28 @@ class Homepage extends StatelessWidget {
                                 subtitle1: 'Type',
                                 subtitle2: 'Network',
                                 subtitle3: 'Status',
-                                subAns1:
-                                    Text('Wi-Fi', style: kSettingsIDTextStyle),
-                                subAns2: Consumer<RepeaterStatus>(
-                                  builder: (context, repeaterStatus, child) {
-                                    return Text(repeaterStatus.ssid ?? 'N/A',
+                                subAns1: Consumer<NetworkCard>(
+                                  builder: (context, networkCard, child) {
+                                    return Text(networkCard.type ?? 'N/A',
                                         style: kSettingsIDTextStyle);
                                   },
                                 ),
-                                subAns3: Consumer<RepeaterStatus>(
-                                  builder: (context, repeaterStatus, child) {
-                                    return Text(repeaterStatus.status ?? 'N/A',
+                                subAns2: Consumer<NetworkCard>(
+                                  builder: (context, networkCard, child) {
+                                    return Text(networkCard.network ?? 'N/A',
+                                        style: kSettingsIDTextStyle);
+                                  },
+                                ),
+                                subAns3: Consumer<NetworkCard>(
+                                  builder: (context, networkCard, child) {
+                                    return Text(networkCard.status ?? 'N/A',
                                         style: kSettingsIDTextStyle);
                                   },
                                 ),
                                 configured: Consumer<RepeaterStatus>(
                                     builder: (context, repeaterStatus, child) {
-                                  return (repeaterStatus.status == 'Connected')
+                                  return (repeaterStatus.reachable ==
+                                          'Connected')
                                       ? Container(color: Color(0xFF14D800))
                                       : Container(color: Color(0xFFFF0000));
                                 }),

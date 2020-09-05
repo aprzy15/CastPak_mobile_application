@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:provider/provider.dart';
+
 
 ///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
@@ -43,23 +45,83 @@ class NetworkSubScreen extends ChangeNotifier {
   int get index => _index;
 }
 
+///Returns info for homepage network card
+class NetworkCard extends ChangeNotifier{
+  String _type;
+  String _network;
+  String _status;
+  void updateNetworkCard(context){
+    debugPrint('                  UPDATING NETWORK CARD');
+    var modemStatus = Provider.of<ModemStatus>(context, listen: false);
+    var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
+    debugPrint('                   NETWORK CARD reachable: ${repeaterStatus.reachable}');
+    debugPrint('                   NETWORK CARD enabled repeater: ${repeaterStatus.enabled}');
+    debugPrint('                   NETWORK CARD modem: ${modemStatus.up}');
+    if (repeaterStatus.reachable == 'Disconnected'){
+      debugPrint('                  UPDATING NETWORK CARD: DISCONNECTED');
+      _type = 'N/A';
+      _network = 'N/A';
+      _status = 'Disconnected';
+    }else{
+      if(repeaterStatus.enabled==true){
+        debugPrint('                  UPDATING NETWORK CARD: WIFI');
+        _type = 'Wi-Fi';
+        _network = repeaterStatus.ssid;
+        _status = 'Connected';
+      }else{
+        if(modemStatus.up == 'on'){
+          debugPrint('                  UPDATING NETWORK CARD: CELLULAR');
+          _type = 'Cell';
+          _network = modemStatus.carrier;
+          _status = 'Connected';
+        }
+      }
+    }
+    notifyListeners();
+  }
+
+  String get type => _type;
+  String get network => _network;
+  String get status => _status;
+
+}
+
 ///Returns Network repeater status
 class RepeaterStatus extends ChangeNotifier {
-  String _status;
+  String _reachable;
   String _ssid;
+  bool _enabled;
+  bool _connected;
+  String _encrypt;
+  String _mac;
+  String _ip;
 
   void updateSSID({String ssid}) {
-    debugPrint('UPDATING SSID with: $ssid');
     _ssid = ssid;
     notifyListeners();
   }
-  void updateStatus({String status }) {
-    _status = status;
+
+  void updateReachable({String reachable}) {
+    _reachable = reachable;
     notifyListeners();
   }
 
-  String get status => _status;
+  void updateStatus({bool enabled, bool connected, String encrypt, String mac, String ip}) {
+    _enabled = enabled;
+    _connected = connected;
+    _encrypt = encrypt;
+    _mac = mac;
+    _ip = ip;
+    notifyListeners();
+  }
+
+  String get reachable => _reachable;
   String get ssid => _ssid;
+  bool get enabled => _enabled;
+  bool get connected => _connected;
+  String get encrypt => _encrypt;
+  String get mac => _mac;
+  String get ip => _ip;
 }
 
 class ModemStatus extends ChangeNotifier {
@@ -69,14 +131,16 @@ class ModemStatus extends ChangeNotifier {
   String _IMEI;
   int _signal;
   String _carrier;
+  String _up;
 
   // ignore: non_constant_identifier_names
-  void updateModemStatus({int SIM_status, String IMEI, int signal, String carrier}) {
+  void updateModemStatus({int SIM_status, String IMEI, int signal, String carrier, String up}) {
     //debugPrint('UPDATING SSID with: $ssid');
     _SIM_status = SIM_status;
     _IMEI = IMEI;
     _signal = signal;
     _carrier = carrier;
+    _up = up;
     notifyListeners();
   }
 
@@ -86,6 +150,7 @@ class ModemStatus extends ChangeNotifier {
   String get IMEI => _IMEI;
   int get signal => _signal;
   String get carrier => _carrier;
+  String get up => _up;
 }
 
 ///----------------------------------------------///
@@ -96,7 +161,7 @@ class ModemStatus extends ChangeNotifier {
 class EncoderStatus extends ChangeNotifier {
   String _resolution;
   String _videoQuality;
-  double  _videoQualityDouble;
+  double _videoQualityDouble;
   String _status;
   String _host;
   String _type;
@@ -106,16 +171,19 @@ class EncoderStatus extends ChangeNotifier {
     _resolution = resolution;
     notifyListeners();
   }
+
   void updateQuality({String videoQuality, double videoQualityDouble}) {
     _videoQuality = videoQuality;
     _videoQualityDouble = videoQualityDouble;
     notifyListeners();
   }
+
   void updateStatus({String status}) {
     _status = status;
     notifyListeners();
   }
-  void updateDestination({String host, String type, String streamingStatus}){
+
+  void updateDestination({String host, String type, String streamingStatus}) {
     _type = type;
     _host = host;
     _streamingStatus = streamingStatus;

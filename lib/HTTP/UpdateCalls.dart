@@ -1,3 +1,4 @@
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
@@ -5,6 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'dart:async';
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'GET_HTTP.dart';
+import 'PUT_HTTP.dart';
+import 'POST_HTTP.dart';
 
 List<String> encResolutions = ['RES_PASSTHROUGH','RES_640X360','RES_720X480','RES_1280X720','RES_1920X1080'];
 List<String> actResolutions = ['Camera','360','480p','720p','1080p'];
@@ -53,20 +57,34 @@ Future<void> makeCalls(context) async {
   String routerStatus;
   //debugPrint('Token String: ${Provider.of<Token>(context, listen: false).tokenString}');
   debugPrint('');
-  debugPrint('ROUTER CALLS');
+  debugPrint('REPEATER CALLS');
   await GET()
       .repeaterInfo(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((RepeaterInfoCall httpCall) {
+    bool enabled = httpCall.enabled;
+    bool connected = httpCall.connected;
+    String encrypt = httpCall.encrypt;
+    String mac = httpCall.mac;
+    String ip = httpCall.ip;
+    String ssid = httpCall.ssid;
+    int code = httpCall.code;
+    debugPrint('-REPEATER CODE: ${code.toString()}');
+    debugPrint('-REPEATER enabled: ${enabled.toString()}');
+    debugPrint('-REPEATER connected: ${connected.toString()}');
+    debugPrint('-REPEATER encrypt: ${encrypt.toString()}');
+    debugPrint('-REPEATER mac: ${mac.toString()}');
+    debugPrint('-REPEATER ip: ${ip.toString()}');
+    debugPrint('-REPEATER ssid: ${ssid.toString()}');
 
-
-    //var routerStatus = Provider.of<RouterStatus>(context, listen: false);
-    //debugPrint('RepeaterInfo Call Code: ${httpCall.code.toString()}');
-    debugPrint('-Repeater SSID: ${httpCall.ssid}');
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-    repeaterStatus.updateSSID(ssid: httpCall.ssid);
-    routerStatus = repeaterStatus.status;
-    debugPrint('ROUTERSTATUS = $routerStatus');
+    repeaterStatus.updateStatus(
+      enabled: enabled,
+      connected: connected,
+      encrypt: encrypt,
+      mac: mac,
+      ip: ip,
+    );
   });
   await GET()
       .internetReachable(
@@ -78,8 +96,8 @@ Future<void> makeCalls(context) async {
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
     bool reachable = httpCall.reachable??false;
     String status =  reachable?'Connected':'Disconnected';
-    debugPrint('-Repeater Status: $status');
-    repeaterStatus.updateStatus(status: status);
+    debugPrint('-REPEATER  Reachable: $status');
+    repeaterStatus.updateReachable(reachable: status);
   });
   debugPrint('');
   debugPrint('MODEM CALLS');
@@ -89,15 +107,18 @@ Future<void> makeCalls(context) async {
     int SIM_status = httpCall.modems[0].SIM_status;
     String carrier = httpCall.modems[0].carrier;
     int signal = httpCall.modems[0].signal;
+    String up = httpCall.modems[0].up;
     debugPrint('----MODEM CODE: ${code.toString()}');
     debugPrint('----MODEM IMEI: $IMEI');
     debugPrint('----MODEM SIM STATUS: ${SIM_status.toString()}');
     debugPrint('----MODEM CARRIER: $carrier');
     debugPrint('----MODEM SIGNAL: ${signal.toString()}');
+    debugPrint('----MODEM UP?: ${up.toString()}');
     var modemStatus = Provider.of<ModemStatus>(context, listen: false);
-    modemStatus.updateModemStatus(IMEI: IMEI,SIM_status: SIM_status,carrier: carrier,signal: signal);
+    modemStatus.updateModemStatus(IMEI: IMEI,SIM_status: SIM_status,carrier: carrier,signal: signal,up: up);
   });
-
+  var networkCard = Provider.of<NetworkCard>(context, listen: false);
+  networkCard.updateNetworkCard(context);
   debugPrint('');
  debugPrint('ENCODER CALLS');
   GET().encSystemID().then((EncSystemID httpCall) {
