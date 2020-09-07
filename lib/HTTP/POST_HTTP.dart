@@ -239,7 +239,8 @@ class POST {
         },
         body: {
           'id': '1',
-          'key': key
+          'key': key,
+          'encrypt': 'psk2'
         }).timeout(
       Duration(seconds: 5),
       onTimeout: () {
@@ -284,6 +285,37 @@ class POST {
         // If the server did return a 200 OK response,
         // then parse the JSON.
         return ApUpdateSsid.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+  /// Change Admin Password
+  Future<ChangeAdminPwd> changeAdminPwd({String token, String oldPwd, String newPwd}) async {
+    final response = await http.post('http://192.168.8.1/cgi-bin/api/router/changeadminpwd',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          'oldpwd': oldPwd,
+          'newpwd': newPwd
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return ChangeAdminPwd(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return ChangeAdminPwd.fromJSON(json.decode(response.body));
       } else {
         // If the server did not return a 200 OK response,
         // then throw an exception.

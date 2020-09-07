@@ -85,22 +85,22 @@ class Homepage extends StatelessWidget {
                               switch (selected) {
                                 case 1:
                                   {
-                                    _showWifiPasswordDialog(context);
+                                    showWifiPasswordDialog(context);
                                   }
                                   break;
                                 case 2:
                                   {
-                                    _showAdminPasswordDialog(context);
+                                    showAdminPasswordDialog(context);
                                   }
                                   break;
                                 case 3:
                                   {
-                                    _showNetworkNameDialog(context);
+                                    showNetworkNameDialog(context);
                                   }
                                   break;
                                 case 4:
                                   {
-                                    _showWifiPasswordDialog(context);
+                                    showWifiPasswordDialog(context);
                                   }
                                   break;
                               }
@@ -112,149 +112,173 @@ class Homepage extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.0),
-                      topRight: Radius.circular(20.0),
+              NotificationListener<OverscrollIndicatorNotification>(
+                onNotification: (OverscrollIndicatorNotification overScroll) {
+                  overScroll.disallowGlow();
+                  return false;
+                },
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.vertical,
+                  physics: ClampingScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height - 150,
                     ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.only(left: 13.0, right: 13.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: <Widget>[
-                        SizedBox(height: 50.0),
-                        Text(
-                          'Device Settings',
-                          style: TextStyle(
-                            fontFamily: 'OpenSans',
-                            fontSize: 16.0,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black54,
-                          ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(20.0),
+                          topRight: Radius.circular(20.0),
                         ),
-                        SizedBox(height: 5.0),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              SettingsCard(
-                                onTap: () {
-                                  Navigator.pushNamed(context, '/network');
-                                },
-                                title: 'Network Settings',
-                                subtitle1: 'Type',
-                                subtitle2: 'Network',
-                                subtitle3: 'Status',
-                                subAns1: Consumer<NetworkCard>(
-                                  builder: (context, networkCard, child) {
-                                    return Text(networkCard.type ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns2: Consumer<NetworkCard>(
-                                  builder: (context, networkCard, child) {
-                                    return Text(networkCard.network ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns3: Consumer<NetworkCard>(
-                                  builder: (context, networkCard, child) {
-                                    return Text(networkCard.status ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                configured: Consumer<RepeaterStatus>(
-                                    builder: (context, repeaterStatus, child) {
-                                  return (repeaterStatus.reachable ==
-                                          'Connected')
-                                      ? Container(color: Color(0xFF14D800))
-                                      : Container(color: Color(0xFFFF0000));
-                                }),
-                              ), //Network Settings
-                              SizedBox(height: 5.0),
-                              SettingsCard(
-                                onTap: () {
-                                  Navigator.pushNamed(context, '/stream');
-                                },
-                                title: 'Stream Setting',
-                                subtitle1: 'Resolution',
-                                subtitle2: 'Quality',
-                                subtitle3: 'Status',
-                                subAns1: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(
-                                        encoderStatus.resolution ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns2: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(
-                                        encoderStatus.videoQuality ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns3: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.status ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                configured: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return (encoderStatus.status == 'Connected')
-                                        ? Container(color: Color(0xFF14D800))
-                                        : Container(color: Color(0xFFFF0000));
-                                  },
-                                ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 13.0, right: 13.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: <Widget>[
+                            SizedBox(height: 50.0),
+                            Text(
+                              'Device Settings',
+                              style: TextStyle(
+                                fontFamily: 'OpenSans',
+                                fontSize: 16.0,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black54,
                               ),
-                              SizedBox(height: 5.0),
-                              SettingsCard(
-                                onTap: () {
-                                  Navigator.pushNamed(context, '/destination');
-                                },
-                                title: 'Destination Settings',
-                                subtitle1: 'Type',
-                                subtitle2: 'Host',
-                                subtitle3: 'Status',
-                                subAns1: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.type ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns2: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(encoderStatus.host ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                subAns3: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return Text(
-                                        encoderStatus.streamingStatus ?? 'N/A',
-                                        style: kSettingsIDTextStyle);
-                                  },
-                                ),
-                                configured: Consumer<EncoderStatus>(
-                                  builder: (context, encoderStatus, child) {
-                                    return (encoderStatus.streamingStatus ==
-                                            'Streaming')
-                                        ? Container(color: Color(0xFF14D800))
-                                        : Container(color: Color(0xFFFF0000));
-                                  },
-                                ),
+                            ),
+                            SizedBox(height: 5.0),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  SettingsCard(
+                                    onTap: () {
+                                      Navigator.pushNamed(context, '/network');
+                                    },
+                                    title: 'Network Settings',
+                                    subtitle1: 'Type',
+                                    subtitle2: 'Network',
+                                    subtitle3: 'Status',
+                                    subAns1: Consumer<NetworkCard>(
+                                      builder: (context, networkCard, child) {
+                                        return Text(networkCard.type ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns2: Consumer<NetworkCard>(
+                                      builder: (context, networkCard, child) {
+                                        return Text(
+                                            networkCard.network ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns3: Consumer<NetworkCard>(
+                                      builder: (context, networkCard, child) {
+                                        return Text(networkCard.status ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    configured: Consumer<RepeaterStatus>(
+                                        builder:
+                                            (context, repeaterStatus, child) {
+                                      return (repeaterStatus.reachable ==
+                                              'Connected')
+                                          ? Container(color: Color(0xFF14D800))
+                                          : Container(color: Color(0xFFFF0000));
+                                    }),
+                                  ), //Network Settings
+                                  SizedBox(height: 5.0),
+                                  SettingsCard(
+                                    onTap: () {
+                                      Navigator.pushNamed(context, '/stream');
+                                    },
+                                    title: 'Stream Setting',
+                                    subtitle1: 'Resolution',
+                                    subtitle2: 'Quality',
+                                    subtitle3: 'Status',
+                                    subAns1: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(
+                                            encoderStatus.resolution ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns2: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(
+                                            encoderStatus.videoQuality ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns3: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(
+                                            encoderStatus.status ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    configured: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return (encoderStatus.status ==
+                                                'Connected')
+                                            ? Container(
+                                                color: Color(0xFF14D800))
+                                            : Container(
+                                                color: Color(0xFFFF0000));
+                                      },
+                                    ),
+                                  ),
+                                  SizedBox(height: 5.0),
+                                  SettingsCard(
+                                    onTap: () {
+                                      Navigator.pushNamed(
+                                          context, '/destination');
+                                    },
+                                    title: 'Destination Settings',
+                                    subtitle1: 'Type',
+                                    subtitle2: 'Host',
+                                    subtitle3: 'Status',
+                                    subAns1: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(encoderStatus.type ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns2: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(encoderStatus.host ?? 'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    subAns3: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return Text(
+                                            encoderStatus.streamingStatus ??
+                                                'N/A',
+                                            style: kSettingsIDTextStyle);
+                                      },
+                                    ),
+                                    configured: Consumer<EncoderStatus>(
+                                      builder: (context, encoderStatus, child) {
+                                        return (encoderStatus.streamingStatus ==
+                                                'Streaming')
+                                            ? Container(
+                                                color: Color(0xFF14D800))
+                                            : Container(
+                                                color: Color(0xFFFF0000));
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(height: 25.0),
+                          ],
                         ),
-                        SizedBox(height: 25.0),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -272,35 +296,3 @@ class Homepage extends StatelessWidget {
   }
 }
 //Text(subAns1, style: kSettingsIDTextStyle),\
-
-_showWifiPasswordDialog(context) async {
-  await showDialog<String>(
-    context: context,
-    child: new AlertDialog(
-      contentPadding: const EdgeInsets.all(16.0),
-      content: new Row(
-        children: <Widget>[
-          new Expanded(
-            child: new TextField(
-              autofocus: true,
-              decoration: new InputDecoration(
-                  labelText: 'Full Name', hintText: 'eg. John Smith'),
-            ),
-          )
-        ],
-      ),
-      actions: <Widget>[
-        new FlatButton(
-            child: const Text('CANCEL'),
-            onPressed: () {
-              Navigator.pop(context);
-            }),
-        new FlatButton(
-            child: const Text('OPEN'),
-            onPressed: () {
-              Navigator.pop(context);
-            })
-      ],
-    ),
-  );
-}

@@ -4,7 +4,6 @@ import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'GET_HTTP.dart';
-import 'PUT_HTTP.dart';
 import 'POST_HTTP.dart';
 
 Future<void> getRouterInfo({context}) async {
@@ -21,28 +20,45 @@ Future<void> getRouterInfo({context}) async {
   });
 }
 
-class AccessPoint{
+class AccessPoint {
   void changeWifiPassword({@required context, @required newPwd}) async {
     await POST()
         .apUpdatePwd(
-        token: Provider.of<Token>(context, listen: false).tokenString,
-        key: newPwd)
+            token: Provider.of<Token>(context, listen: false).tokenString,
+            key: newPwd)
         .then((ApUpdatePwd httpCall) {
       debugPrint(
           '==================AP Update PWD RESPONSE CODE: ${httpCall.code.toString()}');
     });
   }
+
   void changeNetworkName({@required context, @required newName}) async {
+    debugPrint(
+        '                   ===============================AP Update Network Name : $newName');
     await POST()
         .apUpdateSsid(
-        token: Provider.of<Token>(context, listen: false).tokenString,
-        ssid: newName)
+            token: Provider.of<Token>(context, listen: false).tokenString,
+            ssid: newName)
         .then((ApUpdateSsid httpCall) {
       debugPrint(
           '==================AP Update Network Name RESPONSE CODE: ${httpCall.code.toString()}');
     });
   }
 
+  void changeAdminPassword(
+      {@required context, @required oldPwd, @required newPwd}) async {
+    debugPrint(
+        '                   ===============================AP admin password  Name : $newPwd');
+    await POST()
+        .changeAdminPwd(
+            token: Provider.of<Token>(context, listen: false).tokenString,
+            oldPwd: oldPwd,
+            newPwd: newPwd)
+        .then((ChangeAdminPwd httpCall) {
+      debugPrint(
+          '==================Change admin password RESPONSE CODE: ${httpCall.code.toString()}');
+    });
+  }
 }
 
 class Repeater {
@@ -57,20 +73,21 @@ class Repeater {
           '==================REPEATER ENABLE RESPONSE CODE: ${httpCall.code.toString()}');
     });
   }
-  void wifiJoin({@required context, @required network, @required password}) async{
+
+  void wifiJoin(
+      {@required context, @required network, @required password}) async {
     await POST()
         .wifiJoin(
-        network: network,
-        password: password,
-        token: Provider.of<Token>(context, listen: false)
-            .tokenString)
+            network: network,
+            password: password,
+            token: Provider.of<Token>(context, listen: false).tokenString)
         .then((WifiJoinCall httpCall) {
       debugPrint('setting loading to false');
 
       debugPrint('code is ${httpCall.code}');
       if (httpCall.code == 0) {
         var repeaterStatus =
-        Provider.of<RepeaterStatus>(context, listen: false);
+            Provider.of<RepeaterStatus>(context, listen: false);
         repeaterStatus.updateReachable(reachable: 'Connected');
         repeaterStatus.updateSSID(ssid: network.ssid);
 
@@ -78,7 +95,6 @@ class Repeater {
       }
     });
   }
-
 }
 
 class Modem {

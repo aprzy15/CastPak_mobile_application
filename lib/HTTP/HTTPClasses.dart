@@ -1,9 +1,4 @@
-import 'dart:async';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:castpak_application/HTTP/NetworkCalls.dart';
-import 'package:flutter/material.dart';
-import 'package:castpak_application/Design_Elements/constants.dart';
+
 
 
 ///Hello - Stores configured and connected status
@@ -215,6 +210,16 @@ class ApUpdateSsid {
   }
 }
 
+class ChangeAdminPwd {
+  final int code;
+  ChangeAdminPwd({this.code});
+  factory ChangeAdminPwd.fromJSON(Map<String, dynamic> json) {
+    return ChangeAdminPwd(
+      code: json['code'],
+    );
+  }
+}
+
 
 
 ///----------------------------------------------///
@@ -338,8 +343,10 @@ class DestSettings {
       this.name,
       this.active,
       this.type,
+      // ignore: non_constant_identifier_names
       this.RTMP_Status,
       this.service,
+      // ignore: non_constant_identifier_names
       this.RTMP_Service_Data});
   factory DestSettings.fromJSON(Map<String, dynamic> json) {
     return DestSettings(

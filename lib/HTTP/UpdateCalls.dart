@@ -72,10 +72,10 @@ class UpdateCalls {
 }
 
 Future<void> makeCalls(context) async {
-  String routerStatus;
+  //String routerStatus;
   //debugPrint('Token String: ${Provider.of<Token>(context, listen: false).tokenString}');
   //print("context.widget.toStringShort: ${context.widget.toStringShort()}");
-  await GET()
+  GET()
       .repeaterInfo(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((RepeaterInfoCall httpCall) {
@@ -117,7 +117,7 @@ Future<void> makeCalls(context) async {
       debugPrint('!! ERROR WITH GETTING REPEARTER INFO: CODE $code');
     }
   });
-  await GET()
+  GET()
       .internetReachable(
           token: Provider.of<Token>(context, listen: false).tokenString)
       .then((InternetReachable httpCall) {
@@ -130,28 +130,30 @@ Future<void> makeCalls(context) async {
     repeaterStatus.updateReachable(reachable: status);
   });
 
-  await POST()
+  POST()
       .modemInfo(token: Provider.of<Token>(context, listen: false).tokenString)
       .then((ModemInfo httpCall) {
     int code = httpCall.code;
     debugPrint('');
     debugPrint('MODEM CALLS');
     if (code == 0) {
+      // ignore: non_constant_identifier_names
       String IMEI = httpCall.modems[0].IMEI;
-      int SIM_status = httpCall.modems[0].SIM_status;
+      // ignore: non_constant_identifier_names
+      int SIMStatus = httpCall.modems[0].SIM_status;
       String carrier = httpCall.modems[0].carrier;
       int signal = httpCall.modems[0].signal;
       String up = httpCall.modems[0].up;
       debugPrint('    ----MODEM CODE: ${code.toString()}');
       debugPrint('    ----MODEM IMEI: $IMEI');
-      debugPrint('    ----MODEM SIM STATUS: ${SIM_status.toString()}');
+      debugPrint('    ----MODEM SIM STATUS: ${SIMStatus.toString()}');
       debugPrint('    ----MODEM CARRIER: $carrier');
       debugPrint('    ----MODEM SIGNAL: ${signal.toString()}');
       debugPrint('    ----MODEM UP?: ${up.toString()}');
       var modemStatus = Provider.of<ModemStatus>(context, listen: false);
       modemStatus.updateModemStatus(
           IMEI: IMEI,
-          SIM_status: SIM_status,
+          SIM_status: SIMStatus,
           carrier: carrier,
           signal: signal,
           up: up);
@@ -219,46 +221,4 @@ Future<void> makeCalls(context) async {
   });
 }
 
-Future<void> _showMyDialogHome(
-    {context, titleString, bodyString, leftButton, rightButton}) async {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false, // user must tap button!
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text(titleString),
-        content: SingleChildScrollView(
-          child: ListBody(
-            children: <Widget>[
-              Text(bodyString),
-            ],
-          ),
-        ),
-        actions: <Widget>[
-          FlatButton(
-            child: Text(leftButton),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          FlatButton(
-            child: Text(rightButton),
-            onPressed: () {
-              buildCounter = 0;
-              Navigator.of(context).popAndPushNamed('/initScreen');
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
-/*
-_showMyDialogHome(
-context: context,
-titleString: "Can't Connect",
-bodyString:
-'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.',
-leftButton: 'Ignore',
-rightButton: 'Retry');
-*/
+

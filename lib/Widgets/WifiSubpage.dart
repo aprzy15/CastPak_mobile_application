@@ -8,7 +8,6 @@ import 'package:castpak_application/screens/WifiJoin.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:castpak_application/HTTP/GET_HTTP.dart';
-import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 List<Network> networkList = <Network>[];

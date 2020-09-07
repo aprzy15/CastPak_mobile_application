@@ -2,18 +2,10 @@ import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
 import 'package:provider/provider.dart';
-import 'package:castpak_application/HTTP/POST_HTTP.dart';
-import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:castpak_application/HTTP/HTTPClasses.dart';
-import 'package:provider/provider.dart';
-import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'dart:async';
-import 'package:castpak_application/Design_Elements/constants.dart';
-import 'package:castpak_application/HTTP/GET_HTTP.dart';
-import 'package:castpak_application/HTTP/POST_HTTP.dart';
+
 
 const flex1 = 8;
 const flex2 = 1;

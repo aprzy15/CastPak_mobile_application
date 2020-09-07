@@ -6,8 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
-import 'package:castpak_application/HTTP/GET_HTTP.dart';
-import 'package:castpak_application/HTTP/PUT_HTTP.dart';
 import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 double colSpace = 20.0;

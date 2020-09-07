@@ -3,9 +3,7 @@ import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 import 'package:modal_progress_hud/modal_progress_hud.dart';
-import 'package:castpak_application/HTTP/GET_HTTP.dart';
 import 'package:castpak_application/HTTP/PUT_HTTP.dart';
-import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 bool _loading = false ;
 
