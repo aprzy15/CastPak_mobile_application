@@ -5,6 +5,7 @@ import 'package:castpak_application/Widgets/SettingsCard.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
+import 'package:castpak_application/Widgets/AlertDialogs.dart';
 
 int homeBuildCounter = 0;
 // ignore: non_constant_identifier_names
@@ -81,7 +82,28 @@ class Homepage extends StatelessWidget {
                               ),
                             ],
                             onSelected: (selected) {
-                              debugPrint('Selected: $selected');
+                              switch (selected) {
+                                case 1:
+                                  {
+                                    _showWifiPasswordDialog(context);
+                                  }
+                                  break;
+                                case 2:
+                                  {
+                                    _showAdminPasswordDialog(context);
+                                  }
+                                  break;
+                                case 3:
+                                  {
+                                    _showNetworkNameDialog(context);
+                                  }
+                                  break;
+                                case 4:
+                                  {
+                                    _showWifiPasswordDialog(context);
+                                  }
+                                  break;
+                              }
                             },
                           ),
                         ],
@@ -249,4 +271,36 @@ class Homepage extends StatelessWidget {
     );
   }
 }
-//Text(subAns1, style: kSettingsIDTextStyle),
+//Text(subAns1, style: kSettingsIDTextStyle),\
+
+_showWifiPasswordDialog(context) async {
+  await showDialog<String>(
+    context: context,
+    child: new AlertDialog(
+      contentPadding: const EdgeInsets.all(16.0),
+      content: new Row(
+        children: <Widget>[
+          new Expanded(
+            child: new TextField(
+              autofocus: true,
+              decoration: new InputDecoration(
+                  labelText: 'Full Name', hintText: 'eg. John Smith'),
+            ),
+          )
+        ],
+      ),
+      actions: <Widget>[
+        new FlatButton(
+            child: const Text('CANCEL'),
+            onPressed: () {
+              Navigator.pop(context);
+            }),
+        new FlatButton(
+            child: const Text('OPEN'),
+            onPressed: () {
+              Navigator.pop(context);
+            })
+      ],
+    ),
+  );
+}

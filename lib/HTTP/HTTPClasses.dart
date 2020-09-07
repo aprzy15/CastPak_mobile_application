@@ -139,14 +139,14 @@ class InternetReachable {
 
 class ModemInfo {
   final int code;
-  final List<Modem> modems;
+  final List<ModemBody> modems;
   // ignore: non_constant_identifier_names
 
   // ignore: non_constant_identifier_names
   ModemInfo({this.code, this.modems});
   factory ModemInfo.fromJSON(Map<String, dynamic> json) {
     var list = json['modems'] as List;
-    List<Modem> modemList = list.map((i) => Modem.fromJSON(i)).toList();
+    List<ModemBody> modemList = list.map((i) => ModemBody.fromJSON(i)).toList();
     return ModemInfo(
       code: json['code'],
       modems: modemList,
@@ -154,7 +154,7 @@ class ModemInfo {
   }
 }
 
-class Modem {
+class ModemBody {
   // ignore: non_constant_identifier_names
   final String IMEI;
   final String carrier;
@@ -163,9 +163,9 @@ class Modem {
   // ignore: non_constant_identifier_names
   final int SIM_status;
   // ignore: non_constant_identifier_names
-  Modem({this.IMEI, this.carrier, this.signal, this.SIM_status, this.up});
-  factory Modem.fromJSON(Map<String, dynamic> json) {
-    return Modem(
+  ModemBody({this.IMEI, this.carrier, this.signal, this.SIM_status, this.up});
+  factory ModemBody.fromJSON(Map<String, dynamic> json) {
+    return ModemBody(
       IMEI: json['IMEI'],
       carrier: json['carrier'],
       signal: json['signal'],
@@ -176,7 +176,6 @@ class Modem {
 }
 
 class AutoModem {
-  // ignore: non_constant_identifier_names
   final int code;
   AutoModem({this.code});
   factory AutoModem.fromJSON(Map<String, dynamic> json) {
@@ -186,6 +185,35 @@ class AutoModem {
   }
 }
 
+class EnableModem {
+  final int code;
+  EnableModem({this.code});
+  factory EnableModem.fromJSON(Map<String, dynamic> json) {
+    return EnableModem(
+      code: json['code'],
+    );
+  }
+}
+
+class ApUpdatePwd {
+  final int code;
+  ApUpdatePwd({this.code});
+  factory ApUpdatePwd.fromJSON(Map<String, dynamic> json) {
+    return ApUpdatePwd(
+      code: json['code'],
+    );
+  }
+}
+
+class ApUpdateSsid {
+  final int code;
+  ApUpdateSsid({this.code});
+  factory ApUpdateSsid.fromJSON(Map<String, dynamic> json) {
+    return ApUpdateSsid(
+      code: json['code'],
+    );
+  }
+}
 
 
 

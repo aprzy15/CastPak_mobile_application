@@ -4,6 +4,18 @@ import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:provider/provider.dart';
 
 
+///Current page
+class CurrentPage extends ChangeNotifier {
+  String _currentPage;
+
+  void updateCurrentPage(String page) {
+    _currentPage = page;
+    notifyListeners();
+  }
+
+  String get currentPage => _currentPage;
+}
+
 ///RouterStatus Change notifier updates configuration and connection status
 class RouterStatus extends ChangeNotifier {
   String _connected;
@@ -51,29 +63,36 @@ class NetworkCard extends ChangeNotifier{
   String _network;
   String _status;
   void updateNetworkCard(context){
-    debugPrint('                  UPDATING NETWORK CARD');
+    debugPrint('UPDATING NETWORK CARD');
     var modemStatus = Provider.of<ModemStatus>(context, listen: false);
     var repeaterStatus = Provider.of<RepeaterStatus>(context, listen: false);
-    debugPrint('                   NETWORK CARD reachable: ${repeaterStatus.reachable}');
-    debugPrint('                   NETWORK CARD enabled repeater: ${repeaterStatus.enabled}');
-    debugPrint('                   NETWORK CARD modem: ${modemStatus.up}');
+    debugPrint('    NETWORK CARD reachable: ${repeaterStatus.reachable}');
+    debugPrint('    NETWORK CARD enabled repeater: ${repeaterStatus.enabled}');
+    debugPrint('    NETWORK CARD ssid: ${repeaterStatus.ssid}');
+    debugPrint('    NETWORK CARD modem: ${modemStatus.up}'); //TODO : Yields 'connected' when in the process of connecting, create a loading indicator on the network card
     if (repeaterStatus.reachable == 'Disconnected'){
-      debugPrint('                  UPDATING NETWORK CARD: DISCONNECTED');
+      debugPrint('      UPDATING NETWORK CARD: DISCONNECTED');
       _type = 'N/A';
       _network = 'N/A';
       _status = 'Disconnected';
     }else{
       if(repeaterStatus.enabled==true){
-        debugPrint('                  UPDATING NETWORK CARD: WIFI');
+        debugPrint('      UPDATING NETWORK CARD: WIFI');
         _type = 'Wi-Fi';
         _network = repeaterStatus.ssid;
         _status = 'Connected';
       }else{
         if(modemStatus.up == 'on'){
-          debugPrint('                  UPDATING NETWORK CARD: CELLULAR');
+          debugPrint('      UPDATING NETWORK CARD: CELLULAR');
           _type = 'Cell';
           _network = modemStatus.carrier;
           _status = 'Connected';
+        }else{
+          if(modemStatus.up == 'connecting'){
+            _type = 'Cell';
+            _network = modemStatus.carrier;
+            _status = 'Connecting';
+          }
         }
       }
     }
@@ -83,7 +102,6 @@ class NetworkCard extends ChangeNotifier{
   String get type => _type;
   String get network => _network;
   String get status => _status;
-
 }
 
 ///Returns Network repeater status

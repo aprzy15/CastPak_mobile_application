@@ -72,7 +72,6 @@ class GET {
         }).timeout(
       Duration(seconds: 4),
       onTimeout: () {
-        debugPrint('Test4');
         return null;
       },
     );
@@ -155,7 +154,7 @@ class GET {
     } else {
       // If the server did return a 200 OK response,
       // then parse the JSON.
-      //debugPrint('test ${json.decode(response.body)}');
+      //debugPrint('TEST_________ ${json.decode(response.body)}');
       return EncSystemID.fromJSON(json.decode(response.body));
     }
   }

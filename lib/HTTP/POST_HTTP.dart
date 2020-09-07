@@ -5,7 +5,6 @@ import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'HTTPClasses.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 
-
 class POST {
   ///InitPWD - Initializes the router password
   Future<InitPWD> initPWD(newPwd) async {
@@ -106,17 +105,18 @@ class POST {
   }
 
   ///Reaper Enable Post
-  Future<RepeaterEnable> repeaterEnable({String token, String ssid, bool enable}) async {
+  Future<RepeaterEnable> repeaterEnable(
+      {String token, String ssid, bool enable}) async {
     final response = await http.post(
         'http://192.168.8.1/cgi-bin/api/repeater/enable',
         headers: <String, String>{
           'Content-Type': 'application/x-www-form-urlencoded',
           'Authorization': token,
         },
-    body: {
-          'ssid':ssid,
-      'enable': enable.toString()
-    }).timeout(
+        body: {
+          'ssid': ssid,
+          'enable': enable.toString()
+        }).timeout(
       Duration(seconds: 5),
       onTimeout: () {
         return null;
@@ -165,7 +165,6 @@ class POST {
     }
   }
 
-//TODO: MODEM Auto Configuration
   /// Modem Auto Configure
   Future<AutoModem> autoModem({String token}) async {
     final response = await http.post(
@@ -174,12 +173,11 @@ class POST {
           'Content-Type': 'application/x-www-form-urlencoded',
           'Authorization': token,
         },
-    body: {
-      'bus': '1-1.2',
-      'modem_id':'1',
-      'isps': Mint_isps.toString()
-    }
-    ).timeout(
+        body: {
+          'bus': '1-1.2',
+          'modem_id': '1',
+          'isps': Mint_isps.toString()
+        }).timeout(
       Duration(seconds: 5),
       onTimeout: () {
         return null;
@@ -199,4 +197,103 @@ class POST {
       }
     }
   }
+
+  /// Modem Enable
+  Future<EnableModem> enableModem({String token, bool disable}) async {
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/modem/enable',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          'modem_id': '1',
+          'disable': disable.toString()
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return EnableModem(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return EnableModem.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+  /// Access point - update password
+  Future<ApUpdatePwd> apUpdatePwd({String token, String key}) async {
+    final response = await http.post('http://192.168.8.1/cgi-bin/api/ap/update',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          'id': '1',
+          'key': key
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return ApUpdatePwd(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return ApUpdatePwd.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+  /// Access point - update SSID
+  Future<ApUpdateSsid> apUpdateSsid({String token, String ssid}) async {
+    final response = await http.post('http://192.168.8.1/cgi-bin/api/ap/update',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          'id': '1',
+          'newssid': ssid
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return ApUpdateSsid(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return ApUpdateSsid.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+
+
+
+
 }

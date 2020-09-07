@@ -4,13 +4,22 @@ import 'package:modal_progress_hud/modal_progress_hud.dart';
 import 'package:provider/provider.dart';
 import 'package:castpak_application/HTTP/POST_HTTP.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:castpak_application/HTTP/NetworkCalls.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:castpak_application/HTTP/HTTPClasses.dart';
+import 'package:provider/provider.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
+import 'dart:async';
+import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:castpak_application/HTTP/GET_HTTP.dart';
+import 'package:castpak_application/HTTP/POST_HTTP.dart';
 
 const flex1 = 8;
 const flex2 = 1;
 bool manual = false;
 bool _loading = false;
 
-//TODO: Cellular Subpage design
 class CellularSubPage extends StatefulWidget {
   @override
   _CellularSubPageState createState() => _CellularSubPageState();
@@ -19,6 +28,10 @@ class CellularSubPage extends StatefulWidget {
 class _CellularSubPageState extends State<CellularSubPage> {
   @override
   Widget build(BuildContext context) {
+    if (ModalRoute.of(context).isCurrent == true) {
+      var currentPage = Provider.of<CurrentPage>(context, listen: false);
+      currentPage.updateCurrentPage('cell');
+    }
     // _loading = false;
     final double boxHeight = MediaQuery.of(context).size.height - 300;
     debugPrint('On Cellular Subpage');
@@ -180,14 +193,12 @@ class _CellularSubPageState extends State<CellularSubPage> {
                         padding: EdgeInsets.all(8.0),
                         splashColor: Color(0xFFFFE0B2),
                         onPressed: () async {
+                          /// ====== AUTO SETUP MODEM
                           setState(() {
                             manual = false;
                             _loading = true;
                           });
                           debugPrint('=====POSTING=====');
-                          String token =
-                              Provider.of<Token>(context, listen: false)
-                                  .tokenString;
                           bool enabled = Provider.of<RepeaterStatus>(context,
                                   listen: false)
                               .enabled;
@@ -195,27 +206,16 @@ class _CellularSubPageState extends State<CellularSubPage> {
                             String ssid = Provider.of<RepeaterStatus>(context,
                                     listen: false)
                                 .ssid;
-                            await POST()
-                                .repeaterEnable(
-                                    token: token, ssid: ssid, enable: false)
-                                .then((RepeaterEnable httpCall) {
-                              debugPrint(
-                                  '==================REPEATER ENABLE RESPONSE CODE: ${httpCall.code.toString()}');
-                            });
+                            Repeater().enable(
+                                context: context, ssid: ssid, enabled: false);
+                            Modem().autoSetup(context: context);
+                          } else {
+                            Modem().autoSetup(context: context);
                           }
-                          await POST()
-                              .autoModem(
-                                  token:
-                                      Provider.of<Token>(context, listen: false)
-                                          .tokenString)
-                              .then((AutoModem httpCall) {
-                            debugPrint('============');
-                            debugPrint(
-                                'AUTO MODEM RESPONSE CODE: ${httpCall.code}');
-                            debugPrint('============');
+                          Future.delayed(const Duration(seconds: 15), () {
+                            Navigator.of(context).pop();
+                            _loading = false;
                           });
-                          Navigator.of(context).pop();
-                          _loading = false;
                         },
                         child: Text(
                           "Auto Setup",
