@@ -54,7 +54,7 @@ class UpdateCalls {
       debugPrint(
           'PERIODIC CALL--------------------------------------------------END: ${end.toString()}');
       debugPrint('+');
-      await makeCalls(context);
+      await makeCalls(context: context,isOnce: false);
       if (end == true) {
         t.cancel();
       }
@@ -63,7 +63,7 @@ class UpdateCalls {
 
   once() async {
     debugPrint('SINGLE CALL-----------------------------------');
-    await makeCalls(context);
+    await makeCalls(context: context,isOnce: true);
   }
 
   stop() {
@@ -71,7 +71,7 @@ class UpdateCalls {
   }
 }
 
-Future<void> makeCalls(context) async {
+Future<void> makeCalls({context,isOnce}) async {
   //String routerStatus;
   //debugPrint('Token String: ${Provider.of<Token>(context, listen: false).tokenString}');
   //print("context.widget.toStringShort: ${context.widget.toStringShort()}");
@@ -161,8 +161,11 @@ Future<void> makeCalls(context) async {
       debugPrint('!! ERROR WITH GETTING MODEM INFO: CODE 300');
     }
   });
-  var networkCard = Provider.of<NetworkCard>(context, listen: false);
-  networkCard.updateNetworkCard(context);
+  if(isOnce==false){
+    var networkCard = Provider.of<NetworkCard>(context, listen: false);
+    networkCard.updateNetworkCard(context);
+  }
+
 
   GET().encSystemID().then((EncSystemID httpCall) {
     debugPrint('');

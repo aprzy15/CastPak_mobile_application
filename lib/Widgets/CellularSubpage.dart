@@ -200,7 +200,9 @@ class _CellularSubPageState extends State<CellularSubPage> {
                                 .ssid;
                             Repeater().enable(
                                 context: context, ssid: ssid, enabled: false);
-                            Modem().autoSetup(context: context);
+                            Future.delayed(const Duration(seconds: 2), () {
+                              Modem().autoSetup(context: context);
+                            });
                           } else {
                             Modem().autoSetup(context: context);
                           }

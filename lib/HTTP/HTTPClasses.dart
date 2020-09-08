@@ -1,6 +1,8 @@
 
 
 
+import 'package:castpak_application/Design_Elements/constants.dart';
+
 ///Hello - Stores configured and connected status
 class Hello {
   final bool connected;
@@ -288,6 +290,30 @@ class UpdateStreamSettings {
   final int code;
   final String response;
   UpdateStreamSettings({this.response, this.code});
+}
+
+///Destination settings JSON Encoding
+class DestConfig {
+  final bool active;
+  final String rtmpServiceData;
+
+  DestConfig({this.active, this.rtmpServiceData});
+
+  Map<String, dynamic> toJson() => {
+    '"name"': '"output3"',
+    '"active"': active.toString(),
+    '"identifier"': identifier(rtmpServiceData),
+  };
+}
+
+identifier(rtmpServiceData) {
+  Map<String, dynamic> map1 = {
+    '"type"': '"rtmp"',
+    '"rtmp_status"': rtmpStatus.toString(),
+    '"rtmp_service"': rtmpService,
+    '"rtmp_service_data"': '"'+rtmpServiceData+'"'
+  };
+  return map1;
 }
 
 class StreamConfig {

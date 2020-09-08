@@ -69,7 +69,7 @@ class NetworkCard extends ChangeNotifier{
     debugPrint('    NETWORK CARD reachable: ${repeaterStatus.reachable}');
     debugPrint('    NETWORK CARD enabled repeater: ${repeaterStatus.enabled}');
     debugPrint('    NETWORK CARD ssid: ${repeaterStatus.ssid}');
-    debugPrint('    NETWORK CARD modem: ${modemStatus.up}'); //TODO : Yields 'connected' when in the process of connecting, create a loading indicator on the network card
+    debugPrint('    NETWORK CARD modem: ${modemStatus.up}');
     if (repeaterStatus.reachable == 'Disconnected'){
       debugPrint('      UPDATING NETWORK CARD: DISCONNECTED');
       _type = 'N/A';

@@ -33,21 +33,44 @@ void startPresetList() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   //prefs.clear();//
   presetKeys = prefs.getKeys();
-  debugPrint('KEYS : ${presetKeys.toString()}');
-  presetKeys.forEach((element) {
-    if (presetList.contains(element)) {
-    } else {
-      presetList.add(DropdownMenuItem(
-        child: Text(element),
-        value: element,
-      ));
-    }
+  debugPrint('MEM KEYS : ${presetKeys.toString()}');
+  presetList.forEach((presetItem) {
+    debugPrint('VIS KEY : ${presetItem.value.toString()}');
+  });
+
+
+  presetKeys.forEach((prefKey) {
+    String presetText;
+    bool keyAlreadyInVis = false;
+    presetList.forEach((presetItem) {
+      /// Visual List
+        debugPrint('ELEMENT  from preset list : ${presetItem.value}');
+        debugPrint('prefKey  from memory : ${prefKey.toString()}');
+
+        if (prefKey.toString() == presetItem.value.toString()) {
+          /// Memory
+          keyAlreadyInVis = true;
+        }
+        presetText=prefKey.toString();
+    });
+      if (keyAlreadyInVis == true) {
+        debugPrint('[--------------]');
+        debugPrint('[---DONT ADD---]');
+        debugPrint('[--------------]');
+      } else {
+        debugPrint('[------------]');
+        debugPrint('[---ADDING---]');
+        debugPrint('[------------]');
+        presetList.add(DropdownMenuItem(
+          child: Text(presetText),
+          value: presetText,
+        ));
+      }
   });
 }
 
 Future<void> getPresetList() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   debugPrint('KEY LIST : ${presetList.toString()}');
@@ -55,7 +78,6 @@ Future<void> getPresetList() async {
 
 void addToPresetList(String key) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //prefs.clear();//TODO: Remover clear, purely for test purposes
   presetKeys = prefs.getKeys();
   debugPrint('KEYS : ${presetKeys.toString()}');
   presetList.add(DropdownMenuItem(
@@ -72,14 +94,14 @@ class DestinationScreenSettings extends StatefulWidget {
 
 class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
   void initState() {
+    debugPrint('        INIT STATE');
     startPresetList();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    final double boxHeight = MediaQuery.of(context).size.height-190;
-
+    final double boxHeight = MediaQuery.of(context).size.height - 190;
     //getPresetList();
     return Scaffold(
       //resizeToAvoidBottomPadding: false,
@@ -90,37 +112,37 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
           Container(
             height: 150,
             child: Padding(
-              padding: const EdgeInsets.all(13.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: EdgeInsets.symmetric(horizontal: 13.0, vertical: 30),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
-                  ),
-                  Text(
-                    'Destination Settings',
-                    style: TextStyle(
-                      fontFamily: 'OpenSans',
-                      fontWeight: FontWeight.w400,
-                      fontSize: 24.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                  //Expanded(child: SizedBox()),
-                  IconButton(
-                    icon: Icon(
-                      Icons.more_vert,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        icon: Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 30.0,
+                        ),
+                      ),
+                      Text(
+                        'Destination Settings',
+                        style: TextStyle(
+                          fontFamily: 'OpenSans',
+                          fontWeight: FontWeight.w400,
+                          fontSize: 24.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                      //Expanded(child: SizedBox()),
+                      SizedBox(width: 30)
+                    ],
                   ),
                 ],
               ),
@@ -136,7 +158,7 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                 ),
               ),
               child: NotificationListener<OverscrollIndicatorNotification>(
-                onNotification: (OverscrollIndicatorNotification overScroll){
+                onNotification: (OverscrollIndicatorNotification overScroll) {
                   overScroll.disallowGlow();
                   return false;
                 },
@@ -144,7 +166,8 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                   scrollDirection: Axis.vertical,
                   physics: ClampingScrollPhysics(),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 35,vertical: 20),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 35, vertical: 20),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxHeight: boxHeight,
@@ -182,10 +205,6 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                                     child: Text("Generic RTMP"),
                                     value: 'RTMP',
                                   ),
-                                  DropdownMenuItem(
-                                    child: Text("Blank"),
-                                    value: 'TEST',
-                                  ),
                                 ],
                                 onChanged: (value) {
                                   setState(() {
@@ -195,40 +214,59 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                               ),
                             ),
                           ),
-                          Expanded(flex: 10,
-                          child: Container()),
+                          Expanded(flex: 10, child: Container()),
 
-                          ///+++++++++++++++++++++++++++++++++++++++++++++++
-                          (_dropDownSelection=='RTMP')?GetRtmpPresetText():Container(),
-                          (_dropDownSelection=='RTMP')?GetRtmpPresetList(update: () {
-                            setState(() {});
-                          }):Container(),
-                          Expanded(flex: 10,
-                              child: Container()),
-                          (_dropDownSelection=='RTMP')?GetStreamKey():Container(),
-                          Expanded(flex: 10,
-                              child: Container()),
-                          (_dropDownSelection=='RTMP')?GetStreamURL():Container(),
-                          (_dropDownSelection=='RTMP' && _readOnly==false)?GetPresetSwitch(
-                            update: (switchVal) {
-                              setState(() {
-                                _switchVal = switchVal;
-                              });
-                            },
-                          ):Container(),
-                          (_switchVal==true && _readOnly==false)
+                          ///+++++++++++++++++++++++++++++++++++++++++++++++==========================================
+                          ///
+                          ///
+                          /// ==============================================================================
+                          ///
+                          ///
+                          ///+++++++++++++++++++++++++++++++++++++++++++++++==========================================
+                          (_dropDownSelection == 'RTMP')
+                              ? GetRtmpPresetText()
+                              : Container(),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetRtmpPresetList(update: () {
+                                  setState(() {});
+                                })
+                              : Container(),
+                          Expanded(flex: 10, child: Container()),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetStreamKey()
+                              : Container(),
+                          Expanded(flex: 10, child: Container()),
+                          (_dropDownSelection == 'RTMP')
+                              ? GetStreamURL()
+                              : Container(),
+                          (_dropDownSelection == 'RTMP' && _readOnly == false)
+                              ? GetPresetSwitch(
+                                  update: (switchVal) {
+                                    setState(() {
+                                      _switchVal = switchVal;
+                                    });
+                                  },
+                                )
+                              : Container(),
+                          (_switchVal == true && _readOnly == false)
                               ? GetPresetSave(update: () {
                                   setState(() {});
                                 })
-                              :(_currentDropDown!='NEW' && _dropDownSelection=='RTMP')? GetPresetDelete(update: (){setState(() {
-
-                              });},):Container(),
+                              : (_currentDropDown != 'NEW' &&
+                                      _dropDownSelection == 'RTMP')
+                                  ? GetPresetDelete(
+                                      update: () {
+                                        setState(() {});
+                                      },
+                                    )
+                                  : Container(),
                           Expanded(
-                            flex:15,
+                            flex: 15,
                             child: Container(),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(left: 60,right:60.0,bottom: 30),
+                            padding: const EdgeInsets.only(
+                                left: 60, right: 60.0, bottom: 30),
                             child: FlatButton(
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(3.0)),
@@ -240,7 +278,11 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                               splashColor: Color(0xFFFFE0B2),
                               onPressed: () async {
                                 //TODO: PUT CALL TO START STREAM
-                                String address = _streamURL + '/' + _streamKey;
+                                String address = '{\\"url\\":\\"' +
+                                    _streamURL +
+                                    '/' +
+                                    _streamKey +
+                                    '\\"}';
                                 setState(() {
                                   _loading = true;
                                 });
@@ -252,10 +294,10 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                                   debugPrint(
                                       'DEST RESPONSE: ${httpCall.response.toString()}');
                                 });
-                                setState(() {
+                                Future.delayed(const Duration(seconds: 2), () {
+                                  Navigator.of(context).pop();
                                   _loading = false;
                                 });
-                                Navigator.of(context).pop();
                               },
                               child: Text(
                                 "Start Stream",
@@ -300,7 +342,7 @@ class GetRtmpPresetText extends StatelessWidget {
     );
   }
 }
-//TODO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 class GetRtmpPresetList extends StatelessWidget {
   final Function update;
   GetRtmpPresetList({@required this.update});
@@ -448,8 +490,8 @@ class GetPresetSave extends StatelessWidget {
             flex: 1,
           ),
           FlatButton(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(3.0)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(3.0)),
             color: Color(0xFF757575),
             textColor: Colors.white,
             disabledColor: Colors.grey,
@@ -474,7 +516,7 @@ class GetPresetSave extends StatelessWidget {
                 await prefs.setStringList(_presetName, urlKey);
                 addToPresetList(_presetName);
                 _currentDropDown = _presetName;
-                _readOnly=true;
+                _readOnly = true;
               }
               update();
             },
@@ -518,14 +560,15 @@ class GetPresetDelete extends StatelessWidget {
           presetList.forEach((element) {
             debugPrint('ELEMENT : ${element.value}');
           });
-          presetList.removeWhere((element) => element.value == _currentDropDown);
+          presetList
+              .removeWhere((element) => element.value == _currentDropDown);
           presetList.forEach((element) {
             debugPrint('ELEMENT Post : ${element.value}');
           });
           //presetList.removeWhere((element) => element.value == _currentDropDown);
           debugPrint('NEW PRESET LIST: ${presetList.toString()}');
           _currentDropDown = 'NEW';
-          _readOnly=false;
+          _readOnly = false;
           getPresetList();
           update();
         },

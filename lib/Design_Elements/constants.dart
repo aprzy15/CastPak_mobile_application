@@ -221,3 +221,21 @@ const Mint_isp12 = {
   '"-mvno_match_data"':'"2AC9"'
 };
 
+const List<String> rtmpStatus = [
+  '"STREAM_OFF"',
+  '"AUTH_OFF"'
+];
+const List<String> possibleValues = [
+  '"generic"',
+  '"wowza"',
+  '"wowza_cloud"',
+  '"ustream"',
+  '"youtube"',
+  '"dacast"',
+  '"mediafusion"',
+  '"restream"'
+];
+Map<String,dynamic> rtmpService = {
+  '"value"':'"generic"',
+  '"possible_values"': possibleValues.toString(),
+};

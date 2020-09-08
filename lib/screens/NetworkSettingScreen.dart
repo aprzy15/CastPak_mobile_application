@@ -36,37 +36,37 @@ class _NetworkSettingsScreenState extends State<NetworkSettingsScreen> {
           Container(
             height: 150,
             child: Padding(
-              padding: const EdgeInsets.all(13.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: EdgeInsets.symmetric(horizontal:13.0,vertical: 30),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
-                  ),
-                  Text(
-                    'Network Settings',
-                    style: TextStyle(
-                      fontFamily: 'OpenSans',
-                      fontWeight: FontWeight.w400,
-                      fontSize: 24.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                  //Expanded(child: SizedBox()),
-                  IconButton(
-                    icon: Icon(
-                      Icons.more_vert,
-                      color: Colors.white,
-                      size: 30.0,
-                    ),
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        icon: Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 30.0,
+                        ),
+                      ),
+                      Text(
+                        'Network Settings',
+                        style: TextStyle(
+                          fontFamily: 'OpenSans',
+                          fontWeight: FontWeight.w400,
+                          fontSize: 24.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                      //Expanded(child: SizedBox()),
+                      SizedBox(width: 30)
+                    ],
                   ),
                 ],
               ),
