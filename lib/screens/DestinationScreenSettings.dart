@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
 import 'package:castpak_application/HTTP/HTTPClasses.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:castpak_application/HTTP/PUT_HTTP.dart';
+import 'package:provider/provider.dart';
+import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
+
+
 
 String _dropDownSelection = 'RTMP';
 String _streamKey;
@@ -12,6 +17,7 @@ String _streamURL;
 bool _loading = false;
 bool _switchVal = true;
 bool _readOnly = false;
+bool _streamUp = false;
 String _currentDropDown = 'NEW';
 List<String> _presetUrlKey;
 //String _presetStreamURL;
@@ -38,34 +44,33 @@ void startPresetList() async {
     debugPrint('VIS KEY : ${presetItem.value.toString()}');
   });
 
-
   presetKeys.forEach((prefKey) {
     String presetText;
     bool keyAlreadyInVis = false;
     presetList.forEach((presetItem) {
       /// Visual List
-        debugPrint('ELEMENT  from preset list : ${presetItem.value}');
-        debugPrint('prefKey  from memory : ${prefKey.toString()}');
+      debugPrint('ELEMENT  from preset list : ${presetItem.value}');
+      debugPrint('prefKey  from memory : ${prefKey.toString()}');
 
-        if (prefKey.toString() == presetItem.value.toString()) {
-          /// Memory
-          keyAlreadyInVis = true;
-        }
-        presetText=prefKey.toString();
-    });
-      if (keyAlreadyInVis == true) {
-        debugPrint('[--------------]');
-        debugPrint('[---DONT ADD---]');
-        debugPrint('[--------------]');
-      } else {
-        debugPrint('[------------]');
-        debugPrint('[---ADDING---]');
-        debugPrint('[------------]');
-        presetList.add(DropdownMenuItem(
-          child: Text(presetText),
-          value: presetText,
-        ));
+      if (prefKey.toString() == presetItem.value.toString() || prefKey.toString()=='loginPWD') {
+        /// Memory
+        keyAlreadyInVis = true;
       }
+      presetText = prefKey.toString();
+    });
+    if (keyAlreadyInVis == true) {
+      debugPrint('[--------------]');
+      debugPrint('[---DONT ADD---]');
+      debugPrint('[--------------]');
+    } else {
+      debugPrint('[------------]');
+      debugPrint('[---ADDING---]');
+      debugPrint('[------------]');
+      presetList.add(DropdownMenuItem(
+        child: Text(presetText),
+        value: presetText,
+      ));
+    }
   });
 }
 
@@ -102,6 +107,8 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
   @override
   Widget build(BuildContext context) {
     final double boxHeight = MediaQuery.of(context).size.height - 190;
+    var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
+    _streamUp = (encoderStatus.streamingStatus=='Streaming')?true:false;
     //getPresetList();
     return Scaffold(
       //resizeToAvoidBottomPadding: false,
@@ -267,48 +274,15 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                           Padding(
                             padding: const EdgeInsets.only(
                                 left: 60, right: 60.0, bottom: 30),
-                            child: FlatButton(
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(3.0)),
-                              color: Color(0xFFFF9800),
-                              textColor: Colors.white,
-                              disabledColor: Colors.grey,
-                              disabledTextColor: Colors.black,
-                              padding: EdgeInsets.all(12.0),
-                              splashColor: Color(0xFFFFE0B2),
-                              onPressed: () async {
-                                //TODO: PUT CALL TO START STREAM
-                                String address = '{\\"url\\":\\"' +
-                                    _streamURL +
-                                    '/' +
-                                    _streamKey +
-                                    '\\"}';
-                                setState(() {
-                                  _loading = true;
-                                });
-                                await PUT()
-                                    .updateDestSettings(true, address)
-                                    .then((UpdateDestSettings httpCall) async {
-                                  debugPrint(
-                                      'DEST CODE: ${httpCall.code.toString()}');
-                                  debugPrint(
-                                      'DEST RESPONSE: ${httpCall.response.toString()}');
-                                });
-                                Future.delayed(const Duration(seconds: 2), () {
-                                  Navigator.of(context).pop();
-                                  _loading = false;
-                                });
-                              },
-                              child: Text(
-                                "Start Stream",
-                                style: TextStyle(
-                                  fontFamily: 'OpenSans',
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 22.0,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                            child: (_streamUp != true)
+                                ? StartStreamButton(
+                                    update: () {
+                                      setState(() {
+                                        _loading = true;
+                                      });
+                                    },
+                                  )
+                                : EndStreamButton(),
                           ),
                           //Container(height: 400,),
                         ],
@@ -320,6 +294,91 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class StartStreamButton extends StatelessWidget {
+  final Function update;
+  StartStreamButton({@required this.update});
+  @override
+  Widget build(BuildContext context) {
+    return FlatButton(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3.0)),
+      color: Color(0xFFFF9800),
+      textColor: Colors.white,
+      disabledColor: Colors.grey,
+      disabledTextColor: Colors.black,
+      padding: EdgeInsets.all(12.0),
+      splashColor: Color(0xFFFFE0B2),
+      onPressed: () async {
+        //TODO: PUT CALL TO END STREAM
+        String address =
+            '{\\"url\\":\\"' + _streamURL + '/' + _streamKey + '\\"}';
+
+        await PUT()
+            .updateDestSettings(true, address)
+            .then((UpdateDestSettings httpCall) async {
+          debugPrint('DEST CODE: ${httpCall.code.toString()}');
+          debugPrint('DEST RESPONSE: ${httpCall.response.toString()}');
+        });
+        Future.delayed(const Duration(seconds: 2), () {
+          Navigator.of(context).pop();
+          _loading = false;
+        });
+      },
+      child: Text(
+        "Start Stream",
+        style: TextStyle(
+          fontFamily: 'OpenSans',
+          fontWeight: FontWeight.w400,
+          fontSize: 22.0,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+class EndStreamButton extends StatelessWidget {
+  final Function update;
+  EndStreamButton({@required this.update});
+  @override
+  Widget build(BuildContext context) {
+    return FlatButton(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3.0)),
+      color: Colors.red,
+      textColor: Colors.white,
+      disabledColor: Colors.grey,
+      disabledTextColor: Colors.black,
+      padding: EdgeInsets.all(12.0),
+      splashColor: Color(0xFFFFE0B2),
+      onPressed: () async {
+        //TODO: PUT CALL TO END STREAM
+        String address =
+            '{\\"url\\":\\"' + _streamURL + '/' + _streamKey + '\\"}';
+        //update();
+
+        await PUT()
+            .updateDestSettings(false, address)
+            .then((UpdateDestSettings httpCall) async {
+          debugPrint('DEST CODE: ${httpCall.code.toString()}');
+          debugPrint('DEST RESPONSE: ${httpCall.response.toString()}');
+        });
+        Future.delayed(const Duration(seconds: 2), () {
+          Navigator.of(context).pop();
+          _loading = false;
+        });
+      },
+      child: Text(
+        "End Stream",
+        style: TextStyle(
+          fontFamily: 'OpenSans',
+          fontWeight: FontWeight.w400,
+          fontSize: 22.0,
+          color: Colors.white,
+        ),
       ),
     );
   }

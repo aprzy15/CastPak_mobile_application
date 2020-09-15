@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 import 'package:castpak_application/HTTP/UpdateCalls.dart';
 import 'package:castpak_application/HTTP/POST_HTTP.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 bool _loading = false;
 
@@ -82,7 +84,10 @@ class _LoginState extends State<Login> {
                           UpdateCalls(context: context).once();
                           Future.delayed(const Duration(seconds: 1), () {
                             NetworkCard().updateNetworkCard(context);
-                            Future.delayed(const Duration(seconds: 1), () {
+                            Future.delayed(const Duration(seconds: 1), () async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              await prefs.setString('loginPWD', password);
+                              debugPrint('*****SETTING PWD IN MEMORY TO: $password*****');
                               Navigator.pushReplacementNamed(context, '/home');
                               _loading = false;
                             });

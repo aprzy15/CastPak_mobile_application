@@ -9,6 +9,9 @@ import 'GET_HTTP.dart';
 import 'POST_HTTP.dart';
 import 'package:castpak_application/HTTP/GET_HTTP.dart';
 import 'package:castpak_application/HTTP/POST_HTTP.dart';
+import 'package:castpak_application/screens/InitScreen.dart';
+
+bool isDialog = false;
 
 List<String> encResolutions = [
   'RES_PASSTHROUGH',
@@ -68,6 +71,7 @@ class UpdateCalls {
 
   stop() {
     end = true;
+    debugPrint('END: $end');
   }
 }
 
@@ -115,6 +119,22 @@ Future<void> makeCalls({context,isOnce}) async {
         connected: connected,
       );
       debugPrint('!! ERROR WITH GETTING REPEARTER INFO: CODE $code');
+      if (code==300){
+        debugPrint('isDIALOG = $isDialog');
+        var currentPage = Provider.of<CurrentPage>(context, listen: false);
+        debugPrint('currentPAGE = ${currentPage.currentPage}');
+        if (isDialog ==false && currentPage.currentPage == 'home') {
+          _showMyDialogInit(
+              context: context,
+              titleString: "Can't Connect",
+              bodyString:
+              'Could not connect to the CastPak. Make sure you are connected to the CastPak Wi-Fi network and retry.',
+              leftButton: 'Ignore',
+              rightButton: 'Retry');
+          isDialog = true;
+        }
+
+      }
     }
   });
   GET()
@@ -207,9 +227,9 @@ Future<void> makeCalls({context,isOnce}) async {
   GET().destSettings().then((DestSettings httpCall) {
     if (httpCall.active != null) {
       debugPrint(
-          '---Destination Host: ${httpCall.service[0].toUpperCase() + httpCall.service.substring(1)}');
-      debugPrint('---Destination Account: ${httpCall.type.toString()}');
-      debugPrint('---Destination Status: ${httpCall.active.toString()}');
+          '    ----Destination Host: ${httpCall.service[0].toUpperCase() + httpCall.service.substring(1)}');
+      debugPrint('    ----Destination Account: ${httpCall.type.toString()}');
+      debugPrint('    ----Destination Status: ${httpCall.active.toString()}');
       var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
       String type = httpCall.type.toUpperCase();
       String host =
@@ -224,4 +244,39 @@ Future<void> makeCalls({context,isOnce}) async {
   });
 }
 
-
+Future<void> _showMyDialogInit(
+    {context, titleString, bodyString, leftButton, rightButton}) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(titleString),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text(bodyString),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          FlatButton(
+            child: Text(leftButton),
+            onPressed: () {
+              isDialog = false;
+              Navigator.of(context).pop();
+            },
+          ),
+          FlatButton(
+            child: Text(rightButton),
+            onPressed: () {
+              isDialog = false;
+              setBuildCounter(0);
+              Navigator.of(context).popAndPushNamed('/initScreen');
+            },
+          ),
+        ],
+      );
+    },
+  );
+}

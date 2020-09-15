@@ -120,6 +120,18 @@ class Modem {
       debugPrint('============');
     });
   }
+
+  void set({@required context, @required String apn}) async {
+    await POST()
+        .setModem(
+        token: Provider.of<Token>(context, listen: false).tokenString,
+        apn: apn)
+        .then((SetModem httpCall) {
+      debugPrint('============');
+      debugPrint('SET MODEM RESPONSE CODE: ${httpCall.code}');
+      debugPrint('============');
+    });
+  }
 }
 
 ///Classes=======================================

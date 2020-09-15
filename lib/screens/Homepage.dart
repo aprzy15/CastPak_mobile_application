@@ -15,6 +15,10 @@ double topBoxHeight =  130;
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    Future.delayed(const Duration(seconds: 3), () {
+      var currentPage = Provider.of<CurrentPage>(context, listen: false);
+      currentPage.updateCurrentPage('home');
+    });
     debugPrint('Media query height  = ${MediaQuery.of(context).size.height.toString()}');
     double bottomBoxHeight = MediaQuery.of(context).size.height - topBoxHeight;
     homeBuildCounter = homeBuildCounter + 1;
@@ -222,7 +226,7 @@ class Homepage extends StatelessWidget {
                                         subAns3: Consumer<EncoderStatus>(
                                           builder: (context, encoderStatus, child) {
                                             return Text(
-                                                encoderStatus.status ?? 'N/A',
+                                                encoderStatus.status ?? 'Disconnected',
                                                 style: kSettingsIDTextStyle);
                                           },
                                         ),

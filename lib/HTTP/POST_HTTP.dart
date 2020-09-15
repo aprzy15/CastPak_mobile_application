@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:castpak_application/HTTP/NetworkCalls.dart';
 import 'HTTPClasses.dart';
 import 'package:castpak_application/Design_Elements/constants.dart';
+import 'package:flutter/material.dart';
 
 class POST {
   ///InitPWD - Initializes the router password
@@ -158,6 +159,7 @@ class POST {
         // then parse the JSON.
         return ModemInfo.fromJSON(json.decode(response.body));
       } else {
+        debugPrint('RESPONSE FROM MODEM INFO: ${response.body}');
         // If the server did not return a 200 OK response,
         // then throw an exception.
         throw Exception('Failed to login to router');
@@ -222,6 +224,41 @@ class POST {
         // If the server did return a 200 OK response,
         // then parse the JSON.
         return EnableModem.fromJSON(json.decode(response.body));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        throw Exception('Failed to login to router');
+      }
+    }
+  }
+
+  /// Set Modem Manually
+  Future<SetModem> setModem({String token, String apn}) async {
+    final response = await http.post(
+        'http://192.168.8.1/cgi-bin/api/modem/set',
+        headers: <String, String>{
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': token,
+        },
+        body: {
+          'bus': '1-1.2',
+          'modem_id': '1',
+          'device': '/dev/cdc-wdm0',
+          'service': 'umts',
+          'apn' : apn
+        }).timeout(
+      Duration(seconds: 5),
+      onTimeout: () {
+        return null;
+      },
+    );
+    if (response == null) {
+      return SetModem(code: 300);
+    } else {
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        return SetModem.fromJSON(json.decode(response.body));
       } else {
         // If the server did not return a 200 OK response,
         // then throw an exception.

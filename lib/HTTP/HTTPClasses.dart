@@ -192,6 +192,16 @@ class EnableModem {
   }
 }
 
+class SetModem {
+  final int code;
+  SetModem({this.code});
+  factory SetModem.fromJSON(Map<String, dynamic> json) {
+    return SetModem(
+      code: json['code'],
+    );
+  }
+}
+
 class ApUpdatePwd {
   final int code;
   ApUpdatePwd({this.code});
