@@ -276,13 +276,19 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
                                 left: 60, right: 60.0, bottom: 30),
                             child: (_streamUp != true)
                                 ? StartStreamButton(
-                                    update: () {
+                                    update: (load) {
                                       setState(() {
-                                        _loading = true;
+                                        _loading = load;
                                       });
                                     },
                                   )
-                                : EndStreamButton(),
+                                : EndStreamButton(
+                              update: (load){
+                                setState(() {
+                                  _loading = load;
+                                });
+                              },
+                            ),
                           ),
                           //Container(height: 400,),
                         ],
@@ -313,7 +319,6 @@ class StartStreamButton extends StatelessWidget {
       padding: EdgeInsets.all(12.0),
       splashColor: Color(0xFFFFE0B2),
       onPressed: () async {
-        //TODO: PUT CALL TO END STREAM
         String address =
             '{\\"url\\":\\"' + _streamURL + '/' + _streamKey + '\\"}';
 
@@ -323,6 +328,7 @@ class StartStreamButton extends StatelessWidget {
           debugPrint('DEST CODE: ${httpCall.code.toString()}');
           debugPrint('DEST RESPONSE: ${httpCall.response.toString()}');
         });
+        await update(true);
         Future.delayed(const Duration(seconds: 2), () {
           Navigator.of(context).pop();
           _loading = false;
@@ -366,6 +372,7 @@ class EndStreamButton extends StatelessWidget {
           debugPrint('DEST CODE: ${httpCall.code.toString()}');
           debugPrint('DEST RESPONSE: ${httpCall.response.toString()}');
         });
+        update(true);
         Future.delayed(const Duration(seconds: 2), () {
           Navigator.of(context).pop();
           _loading = false;

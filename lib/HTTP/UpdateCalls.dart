@@ -177,6 +177,18 @@ Future<void> makeCalls({context,isOnce}) async {
           carrier: carrier,
           signal: signal,
           up: up);
+      if(SIMStatus.toString() == '-3' && up == 'on'){
+        var currentPage = Provider.of<CurrentPage>(context, listen: false);
+        if (isDialog ==false && currentPage.currentPage == 'home') {
+          _cellSignalDialog(
+              context: context,
+              titleString: "No Signal",
+              bodyString:
+              'No cellular signal. Make sure the antennas are connected and retry.',
+              buttonText: 'OK',);
+          isDialog = true;
+        }
+      }
     } else {
       debugPrint('!! ERROR WITH GETTING MODEM INFO: CODE 300');
     }
@@ -194,6 +206,8 @@ Future<void> makeCalls({context,isOnce}) async {
       debugPrint('Encoder ID: ${httpCall.id}');
     } else {
       debugPrint('!! ERROR WITH GETTING ENCODER ID');
+      var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
+      encoderStatus.updateStatus(status: 'Disconnected');
     }
   });
   GET().encSystemSettings().then((EncComponents httpCall) {
@@ -204,6 +218,8 @@ Future<void> makeCalls({context,isOnce}) async {
       debugPrint('    --Encoder connected? : $valid');
       encoderStatus.updateStatus(status: valid);
     } else {
+      var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
+      encoderStatus.updateStatus(status: 'Disconnected');
       debugPrint('!! ERROR WITH GETTING ENCODER SYSTEM SETTINGS');
     }
   });
@@ -222,6 +238,8 @@ Future<void> makeCalls({context,isOnce}) async {
     } else {
       debugPrint(
           '!! ERROR WITH GETTING ENCODER CONFIG: CODE ${httpCall.code.toString()}');
+      var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
+      encoderStatus.updateStatus(status: 'Disconnected');
     }
   });
   GET().destSettings().then((DestSettings httpCall) {
@@ -245,7 +263,7 @@ Future<void> makeCalls({context,isOnce}) async {
 }
 
 Future<void> _showMyDialogInit(
-    {context, titleString, bodyString, leftButton, rightButton}) async {
+    {@required context,@required titleString,@required bodyString,@required leftButton,@required rightButton}) async {
   return showDialog<void>(
     context: context,
     barrierDismissible: false, // user must tap button!
@@ -273,6 +291,35 @@ Future<void> _showMyDialogInit(
               isDialog = false;
               setBuildCounter(0);
               Navigator.of(context).popAndPushNamed('/initScreen');
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> _cellSignalDialog(
+    {@required context,@required titleString,@required bodyString,@required buttonText}) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(titleString),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text(bodyString),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          FlatButton(
+            child: Text(buttonText),
+            onPressed: () {
+              isDialog = false;
+              Navigator.of(context).pop();
             },
           ),
         ],

@@ -196,7 +196,7 @@ class _WifiSubPageState extends State<WifiSubPage> {
               setState(() {
                 _wifiLoading = false;
               });
-              debugPrint('code is ${httpCall.code}');
+              debugPrint('Wifi Join code is ${httpCall.code}');
               if (httpCall.code == 0 || httpCall.code == 300) {
                 var repeaterStatus =
                     Provider.of<RepeaterStatus>(context, listen: false);

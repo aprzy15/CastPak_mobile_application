@@ -84,10 +84,6 @@ class Homepage extends StatelessWidget {
                                 value: 3,
                                 child: Text('Change Network Name'),
                               ),
-                              PopupMenuItem(
-                                value: 4,
-                                child: Text('Help'),
-                              ),
                             ],
                             onSelected: (selected) {
                               switch (selected) {
@@ -300,11 +296,14 @@ class Homepage extends StatelessWidget {
             padding: const EdgeInsets.only(
                 top: 120.0, left: 13.0, right: 13.0, bottom: 10),
             child: null//StreamStatusCard(),
-            ///Stream Status card
           ), //Card
         ],
       ),
     );
   }
 }
-//Text(subAns1, style: kSettingsIDTextStyle),\
+
+//PopupMenuItem(
+//value: 4,
+//child: Text('Help'),
+//),
