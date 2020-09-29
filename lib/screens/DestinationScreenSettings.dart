@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:castpak_application/Widgets/ChangeNotifiers.dart';
 
 
-
+double barHeight;
 String _dropDownSelection = 'RTMP';
 String _streamKey;
 String _streamURL;
@@ -106,7 +106,8 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final double boxHeight = MediaQuery.of(context).size.height - 190;
+    barHeight = 100;
+    final double boxHeight = MediaQuery.of(context).size.height - barHeight;
     var encoderStatus = Provider.of<EncoderStatus>(context, listen: false);
     _streamUp = (encoderStatus.streamingStatus=='Streaming')?true:false;
     //getPresetList();
@@ -117,9 +118,9 @@ class _DestinationScreenSettingsState extends State<DestinationScreenSettings> {
       body: Column(
         children: <Widget>[
           Container(
-            height: 150,
+            height: barHeight,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 13.0, vertical: 30),
+              padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.center,

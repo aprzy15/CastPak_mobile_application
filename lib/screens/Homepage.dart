@@ -10,11 +10,12 @@ int homeBuildCounter = 0;
 // ignore: non_constant_identifier_names
 String SSID;
 
-double topBoxHeight =  130;
+double topBoxHeight =  100;
 
 class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    topBoxHeight = 90;
     Future.delayed(const Duration(seconds: 3), () {
       var currentPage = Provider.of<CurrentPage>(context, listen: false);
       currentPage.updateCurrentPage('home');
@@ -47,7 +48,7 @@ class Homepage extends StatelessWidget {
               Container(
                 height: topBoxHeight,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal:13.0,vertical: 30),
+                  padding: EdgeInsets.symmetric(horizontal:13.0,vertical: 10),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.center,
