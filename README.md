@@ -1,18 +1,9 @@
 
 # CastPak mobile application
-=======
+The CastPak provides a simple to use all-in-one solution for live streaming HD video from any HDMI enabled video camera to any existing live stream hosting service.
 
-## Getting Started
+![Screenshot_20200906-235659 (Small)](https://github.com/aprzy15/CastPak_mobile_application/assets/14866378/00760bdc-0504-4c97-ad23-29f020805ffc)
 
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
-
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
->>>>>>> first commit
+## About
+The CastPak mobile app provides the user with the ability to reconfigure the network and streaming settings on the CastPak hardware.
+This includes reconfiguring network settings on the integrated 4G LTE modem, configuring settings on the integrated HEVC live video encoder, and configuring the stream destination settings.
